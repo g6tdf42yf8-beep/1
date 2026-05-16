@@ -1,0 +1,2037 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>词光 · CET背词</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ==================== CSS变量 & 主题 ==================== */
+:root {
+  --bg: #f0f7ff;
+  --bg2: #e4f0fd;
+  --surface: #ffffff;
+  --surface2: #f5faff;
+  --border: #d0e8ff;
+  --text: #1a2a3a;
+  --text2: #4a6a8a;
+  --text3: #7a9abf;
+  --accent: #3b9eff;
+  --accent2: #0076e4;
+  --green: #22c55e;
+  --red: #f43f5e;
+  --yellow: #f59e0b;
+  --purple: #a855f7;
+  --card-shadow: 0 8px 32px rgba(59,158,255,0.12);
+  --radius: 20px;
+  --radius-sm: 12px;
+  --transition: 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+[data-theme="dark"] {
+  --bg: #0d1b2a;
+  --bg2: #112233;
+  --surface: #162840;
+  --surface2: #1a3050;
+  --border: #1e3a5f;
+  --text: #e8f4ff;
+  --text2: #7fb4e0;
+  --text3: #4a7aa0;
+  --accent: #3b9eff;
+  --accent2: #60b3ff;
+  --card-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+
+/* ==================== Reset & Base ==================== */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:'Nunito','Noto Sans SC',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  transition:background 0.4s,color 0.4s;
+  overflow:hidden;
+  height:100dvh;
+}
+
+/* ==================== Layout ==================== */
+#app{
+  height:100dvh;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  position:relative;
+}
+
+/* ==================== 顶栏 ==================== */
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:12px 20px;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  box-shadow:0 2px 12px rgba(59,158,255,0.06);
+  z-index:100;
+  flex-shrink:0;
+}
+.logo{
+  font-size:22px;
+  font-weight:900;
+  background:linear-gradient(135deg,#3b9eff,#a855f7);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  letter-spacing:-0.5px;
+}
+.logo span{font-size:13px;font-weight:600;-webkit-text-fill-color:var(--text2);background:none;display:block;}
+.top-actions{display:flex;gap:10px;align-items:center;}
+.icon-btn{
+  width:38px;height:38px;border:none;border-radius:50%;
+  background:var(--bg2);color:var(--text2);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:18px;
+  transition:all 0.2s;
+  flex-shrink:0;
+}
+.icon-btn:hover{background:var(--accent);color:#fff;transform:scale(1.1);}
+
+/* ==================== 底部导航 ==================== */
+.bottom-nav{
+  display:flex;
+  background:var(--surface);
+  border-top:1px solid var(--border);
+  padding:6px 0 env(safe-area-inset-bottom,6px);
+  z-index:100;
+  flex-shrink:0;
+}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:3px;padding:6px 0;
+  cursor:pointer;color:var(--text3);
+  transition:all 0.2s;border:none;background:none;
+  font-family:'Nunito','Noto Sans SC',sans-serif;
+}
+.nav-item.active{color:var(--accent);}
+.nav-item .nav-icon{font-size:22px;line-height:1;}
+.nav-item .nav-label{font-size:11px;font-weight:700;}
+.nav-item.active .nav-icon{transform:scale(1.15);}
+
+/* ==================== 页面容器 ==================== */
+.page{
+  flex:1;overflow-y:auto;overflow-x:hidden;
+  padding:16px;
+  display:none;
+  animation:fadeIn 0.3s ease;
+}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+/* ==================== 首页 ==================== */
+.home-hero{
+  background:linear-gradient(135deg,#3b9eff 0%,#a855f7 100%);
+  border-radius:var(--radius);
+  padding:24px 20px;
+  color:#fff;
+  margin-bottom:16px;
+  position:relative;
+  overflow:hidden;
+}
+.home-hero::before{
+  content:'📚';font-size:80px;
+  position:absolute;right:-10px;top:-10px;
+  opacity:0.2;transform:rotate(15deg);
+}
+.home-hero h2{font-size:24px;font-weight:900;margin-bottom:6px;}
+.home-hero p{font-size:14px;opacity:0.85;margin-bottom:16px;}
+.hero-stats{display:flex;gap:20px;}
+.hero-stat{text-align:center;}
+.hero-stat .num{font-size:28px;font-weight:900;line-height:1;}
+.hero-stat .lbl{font-size:11px;opacity:0.8;margin-top:2px;}
+
+.section-title{
+  font-size:16px;font-weight:800;
+  color:var(--text);
+  margin-bottom:12px;
+  display:flex;align-items:center;gap:6px;
+}
+
+/* 词书选择 */
+.book-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+.book-card{
+  background:var(--surface);
+  border:2px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:16px;
+  cursor:pointer;
+  transition:all 0.25s;
+  position:relative;
+  overflow:hidden;
+}
+.book-card.active{border-color:var(--accent);background:linear-gradient(135deg,rgba(59,158,255,0.08),rgba(168,85,247,0.08));}
+.book-card .book-badge{
+  display:inline-block;font-size:11px;font-weight:800;
+  padding:2px 8px;border-radius:20px;
+  margin-bottom:8px;
+}
+.book-card.cet4 .book-badge{background:#e0f2fe;color:#0284c7;}
+.book-card.cet6 .book-badge{background:#fce7f3;color:#db2777;}
+.book-card[data-theme="dark"] .book-badge{opacity:0.9;}
+.book-card .book-name{font-size:16px;font-weight:800;margin-bottom:4px;}
+.book-card .book-count{font-size:12px;color:var(--text3);}
+.book-card.active::after{
+  content:'✓';
+  position:absolute;top:8px;right:10px;
+  font-size:18px;color:var(--accent);font-weight:900;
+}
+
+/* 今日计划 */
+.plan-card{
+  background:var(--surface);
+  border-radius:var(--radius-sm);
+  padding:16px;
+  margin-bottom:16px;
+  box-shadow:var(--card-shadow);
+}
+.plan-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.plan-label{font-size:14px;font-weight:700;color:var(--text);}
+.count-ctrl{display:flex;align-items:center;gap:12px;}
+.count-btn{
+  width:32px;height:32px;border-radius:50%;
+  border:none;background:var(--bg2);color:var(--text);
+  font-size:20px;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;
+}
+.count-btn:hover{background:var(--accent);color:#fff;}
+.count-num{font-size:24px;font-weight:900;color:var(--accent);min-width:40px;text-align:center;}
+.start-btn{
+  width:100%;padding:14px;
+  background:linear-gradient(135deg,#3b9eff,#a855f7);
+  border:none;border-radius:var(--radius-sm);
+  color:#fff;font-size:16px;font-weight:800;
+  cursor:pointer;transition:all 0.2s;
+  letter-spacing:0.5px;
+  font-family:'Nunito','Noto Sans SC',sans-serif;
+}
+.start-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(59,158,255,0.35);}
+.start-btn:active{transform:scale(0.98);}
+
+/* 进度条 */
+.progress-card{
+  background:var(--surface);
+  border-radius:var(--radius-sm);
+  padding:16px;
+  margin-bottom:16px;
+}
+.prog-bar{height:8px;background:var(--bg2);border-radius:99px;overflow:hidden;margin:8px 0;}
+.prog-fill{height:100%;background:linear-gradient(90deg,#3b9eff,#a855f7);border-radius:99px;transition:width 0.6s ease;}
+.prog-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--text3);}
+
+/* 统计格子 */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+.stat-cell{
+  background:var(--surface);
+  border-radius:var(--radius-sm);
+  padding:12px 8px;
+  text-align:center;
+  box-shadow:0 2px 8px rgba(0,0,0,0.04);
+}
+.stat-cell .val{font-size:22px;font-weight:900;color:var(--accent);}
+.stat-cell .lbl{font-size:10px;color:var(--text3);margin-top:2px;font-weight:600;}
+
+/* ==================== 学习页 - 单词卡片 ==================== */
+.study-page{
+  flex:1;overflow:hidden;
+  display:none;flex-direction:column;
+  padding:0;
+  background:var(--bg);
+}
+.study-page.active{display:flex;}
+
+.study-header{
+  padding:12px 20px;
+  display:flex;align-items:center;gap:12px;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.back-btn{
+  width:36px;height:36px;border:none;border-radius:50%;
+  background:var(--bg2);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;color:var(--text2);
+  transition:all 0.2s;
+}
+.back-btn:hover{background:var(--accent);color:#fff;}
+.study-progress-text{font-size:13px;color:var(--text3);font-weight:700;}
+.study-progress-bar{flex:1;height:6px;background:var(--bg2);border-radius:99px;overflow:hidden;}
+.study-progress-fill{height:100%;background:linear-gradient(90deg,#3b9eff,#a855f7);border-radius:99px;transition:width 0.5s ease;}
+
+/* 卡片区域 */
+.card-area{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:16px;
+  position:relative;
+  overflow:hidden;
+}
+
+/* 翻转卡片 */
+.flip-card-wrapper{
+  width:100%;max-width:420px;
+  perspective:1200px;
+  cursor:pointer;
+  flex-shrink:0;
+}
+.flip-card{
+  width:100%;
+  min-height:340px;
+  position:relative;
+  transform-style:preserve-3d;
+  transition:transform 0.6s cubic-bezier(0.34,1.2,0.64,1);
+  border-radius:var(--radius);
+}
+.flip-card.flipped{transform:rotateY(180deg);}
+.flip-card-front,.flip-card-back{
+  position:absolute;width:100%;min-height:340px;
+  border-radius:var(--radius);
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  box-shadow:var(--card-shadow);
+  padding:28px 24px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+.flip-card-front{
+  background:var(--surface);
+}
+.flip-card-back{
+  background:linear-gradient(145deg,#f0f9ff,#fdf4ff);
+  transform:rotateY(180deg);
+}
+[data-theme="dark"] .flip-card-back{
+  background:linear-gradient(145deg,#162840,#1f1a40);
+}
+
+.word-main{font-size:42px;font-weight:900;color:var(--text);letter-spacing:-1px;text-align:center;margin-bottom:8px;}
+.word-phonetic{font-size:16px;color:var(--text3);margin-bottom:16px;font-style:italic;}
+.word-hint{font-size:13px;color:var(--text3);margin-top:16px;}
+.tap-hint{
+  font-size:13px;color:var(--text3);
+  display:flex;align-items:center;gap:4px;
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{0%,100%{opacity:0.5;}50%{opacity:1;}}
+
+.word-pos{
+  display:inline-block;font-size:12px;font-weight:800;
+  padding:3px 10px;border-radius:20px;
+  background:linear-gradient(135deg,rgba(59,158,255,0.15),rgba(168,85,247,0.15));
+  color:var(--accent);margin-bottom:10px;
+}
+.word-meaning{font-size:20px;font-weight:700;color:var(--text);text-align:center;margin-bottom:14px;line-height:1.4;}
+.word-example{
+  font-size:13px;color:var(--text2);
+  background:var(--bg2);
+  border-radius:var(--radius-sm);
+  padding:10px 14px;
+  text-align:left;width:100%;
+  line-height:1.6;
+  border-left:3px solid var(--accent);
+}
+.word-example em{color:var(--accent);font-style:normal;font-weight:700;}
+.word-example .trans{color:var(--text3);font-size:12px;margin-top:4px;}
+
+/* 音频按钮 */
+.sound-btn{
+  width:48px;height:48px;border-radius:50%;
+  border:2px solid var(--border);
+  background:var(--surface);
+  cursor:pointer;font-size:22px;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;
+  margin-bottom:16px;
+}
+.sound-btn:hover,.sound-btn:active{background:var(--accent);border-color:var(--accent);transform:scale(1.1);}
+.sound-btn.playing{background:var(--accent);border-color:var(--accent);animation:soundPulse 0.5s ease;}
+@keyframes soundPulse{0%{transform:scale(1);}50%{transform:scale(1.2);}100%{transform:scale(1);}}
+
+/* 收藏按钮 */
+.fav-btn{
+  position:absolute;top:16px;right:16px;
+  width:36px;height:36px;border-radius:50%;
+  border:none;background:var(--bg2);
+  cursor:pointer;font-size:18px;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;
+}
+.fav-btn.active{background:#fef3c7;}
+.fav-btn:hover{transform:scale(1.2);}
+
+/* 操作按钮 */
+.action-btns{
+  display:flex;gap:16px;margin-top:20px;
+  width:100%;max-width:420px;
+}
+.action-btn{
+  flex:1;padding:16px;
+  border:none;border-radius:var(--radius-sm);
+  font-size:16px;font-weight:800;
+  cursor:pointer;transition:all var(--transition);
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  font-family:'Nunito','Noto Sans SC',sans-serif;
+}
+.action-btn .sub{font-size:11px;font-weight:600;opacity:0.7;}
+.btn-unknown{
+  background:linear-gradient(135deg,#fef2f2,#fce7f3);
+  color:var(--red);
+}
+.btn-known{
+  background:linear-gradient(135deg,#f0fdf4,#ecfdf5);
+  color:var(--green);
+}
+[data-theme="dark"] .btn-unknown{background:rgba(244,63,94,0.15);}
+[data-theme="dark"] .btn-known{background:rgba(34,197,94,0.15);}
+.action-btn:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,0.12);}
+.action-btn:active{transform:scale(0.97);}
+
+/* 滑动提示 */
+.swipe-guide{
+  position:absolute;bottom:0;left:0;right:0;
+  display:flex;justify-content:space-between;
+  padding:0 20px 8px;
+  pointer-events:none;
+  font-size:12px;color:var(--text3);
+}
+
+/* ==================== 复习页 ==================== */
+.review-tabs{
+  display:flex;gap:8px;margin-bottom:16px;overflow-x:auto;
+  scrollbar-width:none;
+  padding-bottom:4px;
+}
+.review-tabs::-webkit-scrollbar{display:none;}
+.rtab{
+  flex-shrink:0;padding:8px 16px;
+  border-radius:20px;border:none;
+  font-size:13px;font-weight:700;
+  cursor:pointer;transition:all 0.2s;
+  background:var(--surface);
+  color:var(--text2);
+  font-family:'Nunito','Noto Sans SC',sans-serif;
+}
+.rtab.active{background:var(--accent);color:#fff;}
+
+.review-list{display:flex;flex-direction:column;gap:10px;}
+.review-item{
+  background:var(--surface);
+  border-radius:var(--radius-sm);
+  padding:14px 16px;
+  display:flex;align-items:center;
+  gap:14px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.04);
+  cursor:pointer;
+  transition:all 0.2s;
+  border-left:4px solid transparent;
+}
+.review-item:hover{transform:translateX(4px);box-shadow:var(--card-shadow);}
+.review-item.unknown{border-left-color:var(--red);}
+.review-item.review{border-left-color:var(--yellow);}
+.review-item.known{border-left-color:var(--green);}
+.ri-word{font-size:18px;font-weight:800;flex:1;}
+.ri-meaning{font-size:13px;color:var(--text3);flex:1;}
+.ri-tag{
+  font-size:11px;font-weight:700;
+  padding:3px 8px;border-radius:20px;
+  flex-shrink:0;
+}
+.ri-tag.unknown{background:#fef2f2;color:var(--red);}
+.ri-tag.review{background:#fffbeb;color:var(--yellow);}
+.ri-tag.known{background:#f0fdf4;color:var(--green);}
+[data-theme="dark"] .ri-tag.unknown{background:rgba(244,63,94,0.15);}
+[data-theme="dark"] .ri-tag.review{background:rgba(245,158,11,0.15);}
+[data-theme="dark"] .ri-tag.known{background:rgba(34,197,94,0.15);}
+
+.empty-state{
+  text-align:center;padding:60px 20px;
+  color:var(--text3);
+}
+.empty-state .emoji{font-size:64px;margin-bottom:16px;}
+.empty-state p{font-size:15px;font-weight:600;}
+
+/* ==================== 统计页 ==================== */
+.stats-hero{
+  background:linear-gradient(135deg,#3b9eff,#a855f7);
+  border-radius:var(--radius);
+  padding:24px;
+  color:#fff;
+  margin-bottom:16px;
+  text-align:center;
+}
+.stats-hero .big-num{font-size:64px;font-weight:900;line-height:1;}
+.stats-hero .big-label{font-size:14px;opacity:0.85;margin-top:4px;}
+
+.stats-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+.stats-box{
+  background:var(--surface);
+  border-radius:var(--radius-sm);
+  padding:16px;
+  text-align:center;
+}
+.stats-box .s-icon{font-size:28px;margin-bottom:8px;}
+.stats-box .s-val{font-size:24px;font-weight:900;}
+.stats-box .s-lbl{font-size:12px;color:var(--text3);margin-top:4px;font-weight:600;}
+
+/* 打卡日历 */
+.checkin-card{
+  background:var(--surface);
+  border-radius:var(--radius-sm);
+  padding:16px;
+  margin-bottom:16px;
+}
+.checkin-grid{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:6px;
+  margin-top:12px;
+}
+.checkin-dot{
+  aspect-ratio:1;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:700;
+  background:var(--bg2);color:var(--text3);
+}
+.checkin-dot.done{background:linear-gradient(135deg,#3b9eff,#a855f7);color:#fff;}
+.checkin-dot.today{outline:2px solid var(--accent);outline-offset:1px;}
+
+/* ==================== 收藏页 ==================== */
+.fav-empty{text-align:center;padding:60px 20px;color:var(--text3);}
+
+/* ==================== 单词详情弹窗 ==================== */
+.modal-overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,0.5);
+  z-index:500;
+  display:flex;align-items:flex-end;
+  opacity:0;pointer-events:none;
+  transition:opacity 0.3s;
+  backdrop-filter:blur(4px);
+}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal-sheet{
+  width:100%;max-height:90dvh;
+  background:var(--surface);
+  border-radius:24px 24px 0 0;
+  overflow-y:auto;
+  padding:20px;
+  transform:translateY(100%);
+  transition:transform 0.4s cubic-bezier(0.34,1.2,0.64,1);
+}
+.modal-overlay.open .modal-sheet{transform:translateY(0);}
+.modal-handle{
+  width:40px;height:4px;border-radius:2px;
+  background:var(--border);
+  margin:0 auto 20px;
+}
+.modal-word{font-size:36px;font-weight:900;margin-bottom:6px;}
+.modal-phonetic{font-size:16px;color:var(--text3);margin-bottom:16px;}
+.modal-section{margin-bottom:20px;}
+.modal-section-title{font-size:13px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.modal-def{font-size:15px;font-weight:600;margin-bottom:6px;display:flex;gap:8px;}
+.modal-def .pos{color:var(--accent);font-size:13px;font-weight:800;}
+.modal-example{
+  font-size:13px;color:var(--text2);
+  background:var(--bg2);border-radius:10px;
+  padding:10px 12px;margin-bottom:8px;
+  line-height:1.6;
+}
+.modal-example em{color:var(--accent);font-style:normal;font-weight:700;}
+.modal-example .t{color:var(--text3);font-size:12px;margin-top:4px;}
+.word-tip{
+  background:linear-gradient(135deg,rgba(168,85,247,0.08),rgba(59,158,255,0.08));
+  border-radius:12px;padding:14px;
+  font-size:13px;color:var(--text2);line-height:1.6;
+  border-left:3px solid var(--purple);
+}
+.word-root{
+  font-size:13px;color:var(--text2);
+  background:var(--bg2);border-radius:10px;
+  padding:10px 12px;line-height:1.6;
+}
+
+/* ==================== 庆祝动画 ==================== */
+.celebration{
+  position:fixed;inset:0;z-index:999;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  background:rgba(0,0,0,0.7);
+  backdrop-filter:blur(8px);
+  opacity:0;pointer-events:none;
+  transition:opacity 0.3s;
+}
+.celebration.show{opacity:1;pointer-events:all;}
+.celebration-card{
+  background:var(--surface);
+  border-radius:var(--radius);
+  padding:40px 32px;
+  text-align:center;
+  max-width:320px;
+  width:90%;
+  animation:bounceIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes bounceIn{from{transform:scale(0.5);opacity:0;}to{transform:scale(1);opacity:1;}}
+.celebration-emoji{font-size:72px;margin-bottom:16px;animation:spin 0.5s ease;}
+@keyframes spin{from{transform:rotate(-20deg) scale(0.8);}to{transform:rotate(0deg) scale(1);}}
+.celebration-title{font-size:24px;font-weight:900;margin-bottom:8px;background:linear-gradient(135deg,#3b9eff,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.celebration-msg{font-size:14px;color:var(--text2);margin-bottom:24px;}
+.celebration-btn{
+  padding:14px 32px;
+  background:linear-gradient(135deg,#3b9eff,#a855f7);
+  border:none;border-radius:var(--radius-sm);
+  color:#fff;font-size:16px;font-weight:800;
+  cursor:pointer;width:100%;
+  font-family:'Nunito','Noto Sans SC',sans-serif;
+  transition:all 0.2s;
+}
+.celebration-btn:hover{transform:translateY(-2px);}
+
+/* 彩屑 */
+.confetti-piece{
+  position:fixed;width:10px;height:10px;
+  border-radius:2px;
+  animation:confettiFall linear forwards;
+  pointer-events:none;z-index:1000;
+}
+@keyframes confettiFall{
+  0%{transform:translateY(-20px) rotate(0deg);opacity:1;}
+  100%{transform:translateY(110vh) rotate(720deg);opacity:0;}
+}
+
+/* ==================== Toast ==================== */
+.toast{
+  position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--text);color:var(--surface);
+  padding:10px 20px;border-radius:99px;
+  font-size:13px;font-weight:700;
+  z-index:800;
+  opacity:0;transition:all 0.3s;
+  white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ==================== 滚动条 ==================== */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+
+/* ==================== 响应式 ==================== */
+@media(min-width:600px){
+  .card-area{padding:24px;}
+  .flip-card-wrapper{max-width:480px;}
+  .action-btns{max-width:480px;}
+  .word-main{font-size:52px;}
+}
+@media(min-width:900px){
+  #app{max-width:480px;margin:0 auto;border-left:1px solid var(--border);border-right:1px solid var(--border);}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- 顶栏 -->
+  <div class="topbar">
+    <div>
+      <div class="logo">词光</div>
+      <span style="font-size:12px;color:var(--text3);font-weight:600;" id="current-book-label">CET-4 词汇</span>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="theme-btn" title="切换主题">🌙</button>
+      <button class="icon-btn" id="detail-btn" title="单词详情" style="display:none;">📖</button>
+    </div>
+  </div>
+
+  <!-- 普通页面 -->
+  <div class="page active" id="page-home">
+    <!-- 英雄区 -->
+    <div class="home-hero">
+      <h2>今天，又认识新朋友了吗？</h2>
+      <p>坚持背词，成就更好的自己 ✨</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="num" id="h-total">0</div><div class="lbl">累计单词</div></div>
+        <div class="hero-stat"><div class="num" id="h-days">0</div><div class="lbl">学习天数</div></div>
+        <div class="hero-stat"><div class="num" id="h-today">0</div><div class="lbl">今日完成</div></div>
+      </div>
+    </div>
+
+    <!-- 词书选择 -->
+    <div class="section-title">📚 选择词书</div>
+    <div class="book-cards">
+      <div class="book-card cet4 active" onclick="selectBook('cet4')">
+        <div class="book-badge">四级</div>
+        <div class="book-name">CET-4</div>
+        <div class="book-count">共 <span id="cet4-count">0</span> 词</div>
+      </div>
+      <div class="book-card cet6" onclick="selectBook('cet6')">
+        <div class="book-badge">六级</div>
+        <div class="book-name">CET-6</div>
+        <div class="book-count">共 <span id="cet6-count">0</span> 词</div>
+      </div>
+    </div>
+
+    <!-- 今日计划 -->
+    <div class="section-title">🎯 今日计划</div>
+    <div class="plan-card">
+      <div class="plan-row">
+        <div class="plan-label">每日学词数量</div>
+        <div class="count-ctrl">
+          <button class="count-btn" onclick="changeCount(-5)">−</button>
+          <div class="count-num" id="daily-count">20</div>
+          <button class="count-btn" onclick="changeCount(5)">＋</button>
+        </div>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="today-prog" style="width:0%"></div></div>
+      <div class="prog-labels">
+        <span id="prog-done">0 已学</span>
+        <span id="prog-left">20 剩余</span>
+      </div>
+      <br>
+      <button class="start-btn" onclick="startStudy()">🚀 开始今日学习</button>
+    </div>
+
+    <!-- 统计速览 -->
+    <div class="section-title">📊 学习概览</div>
+    <div class="stats-grid">
+      <div class="stat-cell"><div class="val" id="stat-total">0</div><div class="lbl">累计</div></div>
+      <div class="stat-cell"><div class="val" id="stat-known">0</div><div class="lbl">已掌握</div></div>
+      <div class="stat-cell"><div class="val" id="stat-review">0</div><div class="lbl">待复习</div></div>
+      <div class="stat-cell"><div class="val" id="stat-fav">0</div><div class="lbl">收藏</div></div>
+    </div>
+  </div>
+
+  <!-- 复习页 -->
+  <div class="page" id="page-review">
+    <div class="section-title">🔄 复习单词</div>
+    <div class="review-tabs">
+      <button class="rtab active" onclick="switchReviewTab('all',this)">全部</button>
+      <button class="rtab" onclick="switchReviewTab('unknown',this)">不认识</button>
+      <button class="rtab" onclick="switchReviewTab('review',this)">待复习</button>
+      <button class="rtab" onclick="switchReviewTab('known',this)">已掌握</button>
+      <button class="rtab" onclick="switchReviewTab('fav',this)">⭐ 收藏</button>
+    </div>
+    <div class="review-list" id="review-list"></div>
+  </div>
+
+  <!-- 统计页 -->
+  <div class="page" id="page-stats">
+    <div class="stats-hero">
+      <div class="big-num" id="big-total">0</div>
+      <div class="big-label">累计掌握单词数</div>
+    </div>
+    <div class="stats-row">
+      <div class="stats-box"><div class="s-icon">🔥</div><div class="s-val" id="s-days">0</div><div class="s-lbl">连续打卡天数</div></div>
+      <div class="stats-box"><div class="s-icon">⭐</div><div class="s-val" id="s-fav">0</div><div class="s-lbl">收藏单词</div></div>
+      <div class="stats-box"><div class="s-icon">📖</div><div class="s-val" id="s-today">0</div><div class="s-lbl">今日学习</div></div>
+      <div class="stats-box"><div class="s-icon">❌</div><div class="s-val" id="s-unknown">0</div><div class="s-lbl">生词</div></div>
+    </div>
+    <!-- 打卡日历 -->
+    <div class="checkin-card">
+      <div class="section-title" style="margin-bottom:0">📅 打卡记录</div>
+      <div class="checkin-grid" id="checkin-grid"></div>
+    </div>
+  </div>
+
+  <!-- 收藏页 -->
+  <div class="page" id="page-fav">
+    <div class="section-title">⭐ 我的收藏</div>
+    <div class="review-list" id="fav-list"></div>
+  </div>
+
+  <!-- 学习页（全屏） -->
+  <div class="study-page" id="study-page">
+    <div class="study-header">
+      <button class="back-btn" onclick="exitStudy()">←</button>
+      <div class="study-progress-bar"><div class="study-progress-fill" id="study-prog-fill" style="width:0%"></div></div>
+      <div class="study-progress-text" id="study-prog-text">0 / 0</div>
+    </div>
+    <div class="card-area" id="card-area">
+      <div class="flip-card-wrapper" id="flip-wrapper">
+        <div class="flip-card" id="flip-card">
+          <div class="flip-card-front" id="card-front">
+            <button class="fav-btn" id="fav-btn" onclick="toggleFav(event)">🤍</button>
+            <button class="sound-btn" id="sound-btn" onclick="playSound(event)">🔊</button>
+            <div class="word-main" id="card-word">Loading...</div>
+            <div class="word-phonetic" id="card-phonetic">/ˈloʊdɪŋ/</div>
+            <div class="tap-hint">👆 点击翻转看释义</div>
+          </div>
+          <div class="flip-card-back" id="card-back">
+            <button class="fav-btn" id="fav-btn2" onclick="toggleFav(event)">🤍</button>
+            <div class="word-pos" id="card-pos">n.</div>
+            <div class="word-meaning" id="card-meaning">释义</div>
+            <div class="word-example" id="card-example">
+              <em>Example sentence</em>
+              <div class="trans">例句翻译</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="action-btns" id="action-btns">
+        <button class="action-btn btn-unknown" onclick="markWord('unknown')">
+          😕 不认识
+          <span class="sub">继续复习</span>
+        </button>
+        <button class="action-btn btn-known" onclick="markWord('known')">
+          😊 认识
+          <span class="sub">标记掌握</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部导航 -->
+  <div class="bottom-nav" id="bottom-nav">
+    <button class="nav-item active" onclick="switchPage('home',this)">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">首页</span>
+    </button>
+    <button class="nav-item" onclick="switchPage('review',this)">
+      <span class="nav-icon">🔄</span>
+      <span class="nav-label">复习</span>
+    </button>
+    <button class="nav-item" onclick="switchPage('stats',this)">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">统计</span>
+    </button>
+    <button class="nav-item" onclick="switchPage('fav',this)">
+      <span class="nav-icon">⭐</span>
+      <span class="nav-label">收藏</span>
+    </button>
+  </div>
+</div>
+
+<!-- 单词详情弹窗 -->
+<div class="modal-overlay" id="word-modal" onclick="closeModal(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+      <div class="modal-word" id="modal-word">word</div>
+      <button class="sound-btn" style="margin:0;width:40px;height:40px;font-size:18px;" onclick="playSound(event)">🔊</button>
+    </div>
+    <div class="modal-phonetic" id="modal-phonetic">/wɜːrd/</div>
+    <div class="modal-section">
+      <div class="modal-section-title">释义</div>
+      <div id="modal-defs"></div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">例句</div>
+      <div id="modal-examples"></div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">词根词缀</div>
+      <div class="word-root" id="modal-root">暂无词根信息</div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">🧠 记忆技巧</div>
+      <div class="word-tip" id="modal-tip">暂无记忆技巧</div>
+    </div>
+  </div>
+</div>
+
+<!-- 庆祝弹窗 -->
+<div class="celebration" id="celebration">
+  <div class="celebration-card">
+    <div class="celebration-emoji" id="cel-emoji">🎉</div>
+    <div class="celebration-title" id="cel-title">太棒了！</div>
+    <div class="celebration-msg" id="cel-msg">今日任务完成！</div>
+    <button class="celebration-btn" onclick="closeCelebration()">继续加油 💪</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ======================================================
+   词光 · 四六级背词 APP
+   纯前端实现 · 数据本地存储 · 艾宾浩斯复习曲线
+   ====================================================== */
+
+// ===================== 词库数据 =====================
+const WORD_BANKS = {
+  cet4: [
+    {w:"abandon",ph:"/əˈbændən/",pos:"v.",mean:"放弃；遗弃",ex:"He abandoned his old car.",exT:"他抛弃了他的旧车。",root:"a-(加强)+bandon(控制)→失去控制→放弃",tip:"联想：a（一个）ban（禁止）don（唐）→唐某被禁止→放弃"},
+    {w:"academic",ph:"/ˌækəˈdemɪk/",pos:"adj.",mean:"学术的；学业的",ex:"She has excellent academic performance.",exT:"她的学业成绩优秀。",root:"academ(学院)+ic(形容词后缀)",tip:"Academy奖（奥斯卡）→学院→学术的"},
+    {w:"accelerate",ph:"/əkˈseləreɪt/",pos:"v.",mean:"加速；促进",ex:"The car accelerated on the highway.",exT:"汽车在高速公路上加速。",root:"ac(加强)+celer(快)+ate(动词)→加快",tip:"acc速=access速度提升→accelerate加速"},
+    {w:"accomplish",ph:"/əˈkʌmplɪʃ/",pos:"v.",mean:"完成；实现；达到",ex:"She accomplished her goals.",exT:"她实现了她的目标。",root:"ac(去)+com(共同)+plish(填满)→达成",tip:"a+compass(罗盘)+h→用罗盘导航完成任务"},
+    {w:"accurate",ph:"/ˈækjərət/",pos:"adj.",mean:"准确的；精确的",ex:"The data must be accurate.",exT:"数据必须准确。",root:"ac(加强)+cur(care)+ate→细心照料→精确",tip:"acc+u+rate→精准打分→准确的"},
+    {w:"achieve",ph:"/əˈtʃiːv/",pos:"v.",mean:"实现；完成；达到",ex:"Hard work helps you achieve success.",exT:"努力工作帮助你获得成功。",root:"a+chieve(头)→实现头等大事",tip:"a(一个)chieve(成就)→一个成就"},
+    {w:"acquire",ph:"/əˈkwaɪər/",pos:"v.",mean:"获得；习得",ex:"He acquired a new skill.",exT:"他习得了一项新技能。",root:"ac+quire(寻求)→主动寻求→获得",tip:"ac+quire(询问)→问到手→获得"},
+    {w:"adequate",ph:"/ˈædɪkwət/",pos:"adj.",mean:"足够的；适当的",ex:"The salary is adequate for daily needs.",exT:"薪水足够满足日常需求。",root:"ad(向)+equ(相等)+ate→达到等量→足够",tip:"ad(广告)+equate(等于)→广告说等于足够"},
+    {w:"admire",ph:"/ədˈmaɪər/",pos:"v.",mean:"钦佩；赞美；欣赏",ex:"I admire her courage.",exT:"我钦佩她的勇气。",root:"ad+mire(看)→向…看→钦佩",tip:"ad(广告)+mire(泥沼)→沉迷其中→钦佩"},
+    {w:"advertise",ph:"/ˈædvətaɪz/",pos:"v.",mean:"做广告；宣传",ex:"They advertise on social media.",exT:"他们在社交媒体上做广告。",root:"ad(向)+vert(转)+ise→吸引注意→广告",tip:"advert（广告）+ise→做广告"},
+    {w:"affair",ph:"/əˈfeər/",pos:"n.",mean:"事情；事务；事件",ex:"This is a private affair.",exT:"这是私事。",root:"af+fair(集市)→集市里的事→事务",tip:"a+fair(公平)→公平处理事务"},
+    {w:"aggressive",ph:"/əˈɡresɪv/",pos:"adj.",mean:"好斗的；侵略性的；积极进取的",ex:"He is an aggressive businessman.",exT:"他是一个积极进取的商人。",root:"ag+gress(走)+ive→向前走→进攻→好斗",tip:"ag(哦)+gress(grass草)+ive→踩人草坪→好斗"},
+    {w:"agriculture",ph:"/ˈæɡrɪkʌltʃər/",pos:"n.",mean:"农业；农学",ex:"Agriculture is vital for food production.",exT:"农业对粮食生产至关重要。",root:"agri(田地)+culture(培育)→田地培育→农业",tip:"agri(农)+culture(文化)→农业文化"},
+    {w:"alternative",ph:"/ɔːlˈtɜːrnətɪv/",pos:"n./adj.",mean:"替代方案；可供选择的",ex:"Is there an alternative solution?",exT:"有替代方案吗？",root:"alter(其他)+native→另外的→替代",tip:"alter(改变)+native(本土)→改变本土→替代方案"},
+    {w:"ambition",ph:"/æmˈbɪʃən/",pos:"n.",mean:"雄心；野心；抱负",ex:"He has a great ambition to become a doctor.",exT:"他有成为医生的远大抱负。",root:"ambi(两边)+tion→四处奔走→雄心",tip:"amb+ition→我有(ition)追求(amb)→雄心"},
+    {w:"analyze",ph:"/ˈænəlaɪz/",pos:"v.",mean:"分析；研究",ex:"We need to analyze the data carefully.",exT:"我们需要仔细分析数据。",root:"ana(向上)+lyze(松开)→分开来→分析",tip:"ana(阿那)+lyze(利器)→用利器剖析→分析"},
+    {w:"annual",ph:"/ˈænjuəl/",pos:"adj.",mean:"每年的；年度的",ex:"The annual report was published.",exT:"年度报告已发布。",root:"annu(年)+al→每年的",tip:"ann(年)+ual→年年如此→每年的"},
+    {w:"anxiety",ph:"/æŋˈzaɪəti/",pos:"n.",mean:"焦虑；忧虑；渴望",ex:"Exam anxiety affects many students.",exT:"考试焦虑影响很多学生。",root:"anxi(紧张)+ety→焦虑",tip:"anxious(焦虑的)+ty→焦虑状态"},
+    {w:"appreciate",ph:"/əˈpriːʃieɪt/",pos:"v.",mean:"欣赏；感激；理解",ex:"I really appreciate your help.",exT:"我真的很感激你的帮助。",root:"ap+preci(价值)+ate→认识价值→欣赏",tip:"app(苹果)+reci+ate→苹果公司的感激"},
+    {w:"appropriate",ph:"/əˈproʊpriət/",pos:"adj.",mean:"适当的；合适的",ex:"Wear appropriate clothes to the interview.",exT:"穿着得体的衣服去面试。",root:"ap+propr(自己的)+iate→自己合适的→适当",tip:"app+ro+priate→合适的app→适当的"},
+    {w:"arrange",ph:"/əˈreɪndʒ/",pos:"v.",mean:"安排；整理；布置",ex:"Please arrange a meeting for tomorrow.",exT:"请安排明天的会议。",root:"ar+range(排列)→排列好→安排",tip:"a+range(范围)→在范围内排好→安排"},
+    {w:"artificial",ph:"/ˌɑːrtɪˈfɪʃəl/",pos:"adj.",mean:"人工的；人造的；虚假的",ex:"Artificial intelligence is changing the world.",exT:"人工智能正在改变世界。",root:"artifi(技艺)+cial→人工技艺做的→人造",tip:"art(艺术)+ificial→人工艺术→人造的"},
+    {w:"aspect",ph:"/ˈæspekt/",pos:"n.",mean:"方面；角度；外观",ex:"Consider every aspect of the problem.",exT:"考虑问题的每个方面。",root:"a+spect(看)→向…看→观察角度→方面",tip:"as(如同)+pect(看)→看的角度→方面"},
+    {w:"associate",ph:"/əˈsoʊsieɪt/",pos:"v./n.",mean:"关联；联系；同事",ex:"I associate rainy days with tea.",exT:"我把雨天和喝茶联系起来。",root:"as+soci(社会)+ate→社会联系→关联",tip:"asso(阿苏)+ciate→与阿苏建立联系"},
+    {w:"atmosphere",ph:"/ˈætməsfɪər/",pos:"n.",mean:"大气层；气氛；环境",ex:"The restaurant has a cozy atmosphere.",exT:"餐厅有温馨的气氛。",root:"atmo(气)+sphere(球)→气球→大气层",tip:"atmos(气)+phere(球体)→气体圈→大气/气氛"},
+    {w:"attach",ph:"/əˈtætʃ/",pos:"v.",mean:"附上；依附；连接",ex:"Please attach your resume to the email.",exT:"请将简历附在邮件中。",root:"at+tach(接触)→接触上→附上",tip:"a+tatch(钉子)→用钉子钉上→附上"},
+    {w:"attempt",ph:"/əˈtempt/",pos:"v./n.",mean:"尝试；企图",ex:"Don't give up on your first attempt.",exT:"不要在第一次尝试时放弃。",root:"at+tempt(诱惑)→被诱惑而尝试→尝试",tip:"at+tempt(模板)→按模板尝试→尝试"},
+    {w:"attitude",ph:"/ˈætɪtuːd/",pos:"n.",mean:"态度；姿态；立场",ex:"A positive attitude leads to success.",exT:"积极的态度导向成功。",root:"attitu(姿势)+de→态度姿势",tip:"att(itude)→你的态度就是你的高度"},
+    {w:"authority",ph:"/ɔːˈθɒrəti/",pos:"n.",mean:"权威；权力；当局",ex:"The police have the authority to arrest.",exT:"警察有权逮捕。",root:"author(作者)+ity→作者有权威→权威",tip:"author(作者)+ity→作者的权威"},
+    {w:"average",ph:"/ˈævərɪdʒ/",pos:"adj./n.",mean:"平均的；普通的；平均数",ex:"The average score was 75.",exT:"平均分是75分。",root:"avera+ge→平均划齐→平均",tip:"ave(大街)+rage(愤怒)→大街上普通的愤怒→平均/普通"},
+    {w:"barrier",ph:"/ˈbæriər/",pos:"n.",mean:"障碍；屏障；壁垒",ex:"Language is a barrier to communication.",exT:"语言是沟通的障碍。",root:"bar(栏)+rier→栏杆→障碍",tip:"bar(酒吧)+rier→酒吧的隔断→障碍"},
+    {w:"benefit",ph:"/ˈbenɪfɪt/",pos:"n./v.",mean:"好处；利益；有益于",ex:"Exercise has many health benefits.",exT:"锻炼对健康有很多好处。",root:"bene(好)+fit(做)→做好事→好处",tip:"bene(善)+fit(合适)→善合适→好处"},
+    {w:"budget",ph:"/ˈbʌdʒɪt/",pos:"n./v.",mean:"预算；预算的",ex:"We need to stick to our budget.",exT:"我们需要坚守预算。",root:"budge(小皮包)+t→装钱的小包→预算",tip:"bud(花蕾)+get→像花蕾一样精打细算→预算"},
+    {w:"capable",ph:"/ˈkeɪpəbəl/",pos:"adj.",mean:"有能力的；能干的",ex:"She is capable of solving complex problems.",exT:"她有能力解决复杂问题。",root:"cap(取)+able→能拿到→有能力",tip:"cap(帽子)+able→戴上帽子就有能力→有能力的"},
+    {w:"career",ph:"/kəˈrɪər/",pos:"n.",mean:"职业；事业；生涯",ex:"She has a successful career in medicine.",exT:"她在医学领域有成功的职业生涯。",root:"carr(车)+eer→驾车前进→职业道路",tip:"car(汽车)+eer→开车走职业道路→职业"},
+    {w:"challenge",ph:"/ˈtʃælɪndʒ/",pos:"n./v.",mean:"挑战；质疑",ex:"Learning a new language is a challenge.",exT:"学习一门新语言是一种挑战。",root:"chall+enge(引擎)→发动引擎→挑战",tip:"challenge(挑战)→全力以赴才能完成"},
+    {w:"circumstance",ph:"/ˈsɜːrkəmstæns/",pos:"n.",mean:"情况；环境；境况",ex:"Under these circumstances, we must act.",exT:"在这些情况下，我们必须行动。",root:"circum(周围)+stance(站立)→站在周围的情况→环境",tip:"circum(圆周)+stance(立场)→周围的立场→情况"},
+    {w:"citizen",ph:"/ˈsɪtɪzən/",pos:"n.",mean:"公民；市民；居民",ex:"Every citizen has rights and duties.",exT:"每个公民都有权利和义务。",root:"cit(城市)+izen→城市中人→市民",tip:"city(城市)+zen(禅)→城市禅者→公民"},
+    {w:"colleague",ph:"/ˈkɒliːɡ/",pos:"n.",mean:"同事；同僚",ex:"My colleagues are very helpful.",exT:"我的同事们非常乐于助人。",root:"col(共)+league(联盟)→共同联盟→同事",tip:"col(合作)+league(联盟)→工作联盟→同事"},
+    {w:"commercial",ph:"/kəˈmɜːrʃəl/",pos:"adj./n.",mean:"商业的；商业广告",ex:"The commercial district is very busy.",exT:"商业区非常繁忙。",root:"commer(商业)+cial→商业的",tip:"com+mercial(市场)→商场里的→商业的"},
+     {w:"abandon",ph:"/əˈbændən/",pos:"v.",mean:"放弃；遗弃",ex:"He abandoned his plan at the last minute.",exT:"他在最后一刻放弃了计划。",root:"a+bandon(控制)→失去控制→放弃",tip:"a个ban禁令don唐→唐某被禁→放弃"},
+    {w:"ability",ph:"/əˈbɪləti/",pos:"n.",mean:"能力；才能",ex:"She has the ability to learn quickly.",exT:"她有快速学习的能力。",root:"able(能)+ity→能力",tip:"able(能干的)+ity→能干的状态→能力"},
+    {w:"absence",ph:"/ˈæbsəns/",pos:"n.",mean:"缺席；不在；缺乏",ex:"His absence was noticed by everyone.",exT:"他的缺席被所有人注意到了。",root:"ab(离开)+sence→离开的状态→缺席",tip:"absent(缺席的)+ce→缺席"},
+    {w:"absorb",ph:"/əbˈzɔːrb/",pos:"v.",mean:"吸收；吸引；使专注",ex:"Plants absorb sunlight to make food.",exT:"植物吸收阳光来制造食物。",root:"ab+sorb(吸)→吸收",tip:"ab(加强)+sorb(吸)→大力吸收"},
+    {w:"abstract",ph:"/ˈæbstrækt/",pos:"adj./n.",mean:"抽象的；摘要",ex:"Art can be very abstract.",exT:"艺术可以非常抽象。",root:"abs(离)+tract(拉)→拉离具体→抽象",tip:"abs腹肌+tract牵引→抽象练习"},
+    {w:"academic",ph:"/ˌækəˈdemɪk/",pos:"adj.",mean:"学术的；学业的",ex:"She has excellent academic performance.",exT:"她的学业成绩优秀。",root:"academ(学院)+ic",tip:"Academy奥斯卡学院→学术的"},
+    {w:"accelerate",ph:"/əkˈseləreɪt/",pos:"v.",mean:"加速；促进",ex:"The car accelerated on the highway.",exT:"汽车在高速公路上加速。",root:"ac+celer(快)+ate→加快",tip:"excel(超越)+rate→超越速率→加速"},
+    {w:"access",ph:"/ˈækses/",pos:"n./v.",mean:"通道；访问；获取",ex:"Do you have access to the internet?",exT:"你能上网吗？",root:"ac+cess(走)→走过去→通道",tip:"ac(去)+cess(走)→走过去获取→访问"},
+    {w:"accomplish",ph:"/əˈkʌmplɪʃ/",pos:"v.",mean:"完成；实现",ex:"She accomplished her goals.",exT:"她实现了目标。",root:"ac+com+plish(填满)→达成",tip:"a+compass罗盘→用罗盘导航完成"},
+    {w:"accurate",ph:"/ˈækjərət/",pos:"adj.",mean:"准确的；精确的",ex:"The data must be accurate.",exT:"数据必须准确。",root:"ac+cur(care)+ate→细心→精确",tip:"acc+u+rate打分→精准打分→准确"},
+    {w:"achieve",ph:"/əˈtʃiːv/",pos:"v.",mean:"实现；完成；达到",ex:"Hard work helps you achieve success.",exT:"努力帮助你获得成功。",root:"a+chieve(头)→实现头等大事",tip:"a个成就→一个成就"},
+    {w:"acquire",ph:"/əˈkwaɪər/",pos:"v.",mean:"获得；习得",ex:"He acquired a new skill.",exT:"他习得了一项新技能。",root:"ac+quire(寻求)→主动寻求→获得",tip:"ac+quire询问→问到手→获得"},
+    {w:"adapt",ph:"/əˈdæpt/",pos:"v.",mean:"适应；改编",ex:"We must adapt to the new environment.",exT:"我们必须适应新环境。",root:"ad+apt(合适)→使合适→适应",tip:"ad(向)+apt(适合)→向适合靠近→适应"},
+    {w:"adequate",ph:"/ˈædɪkwət/",pos:"adj.",mean:"足够的；适当的",ex:"The salary is adequate for daily needs.",exT:"薪水足以满足日常需求。",root:"ad+equ(相等)+ate→达到等量→足够",tip:"ad广告+equate等于→广告说够用→足够"},
+    {w:"adjust",ph:"/əˈdʒʌst/",pos:"v.",mean:"调整；适应",ex:"Please adjust the volume.",exT:"请调整音量。",root:"ad+just(正好)→调到正好→调整",tip:"ad(向)+just(公正)→调到公正→调整"},
+    {w:"admire",ph:"/ədˈmaɪər/",pos:"v.",mean:"钦佩；赞美；欣赏",ex:"I admire her courage.",exT:"我钦佩她的勇气。",root:"ad+mire(看)→向…看→钦佩",tip:"ad广告+mire泥沼→沉迷其中→钦佩"},
+    {w:"adopt",ph:"/əˈdɒpt/",pos:"v.",mean:"采用；收养；通过",ex:"They adopted a new strategy.",exT:"他们采用了新策略。",root:"ad+opt(选择)→选择→采用",tip:"ad(向)+opt(选)→选择→采用"},
+    {w:"advance",ph:"/ədˈvɑːns/",pos:"v./n.",mean:"前进；提前；进步",ex:"Technology has advanced rapidly.",exT:"技术迅速进步。",root:"ad+vance(前)→向前→前进",tip:"ad(向前)+vance(前进)→前进"},
+    {w:"advantage",ph:"/ədˈvɑːntɪdʒ/",pos:"n.",mean:"优势；好处",ex:"Being tall is an advantage in basketball.",exT:"在篮球中身高是优势。",root:"advance(前)+age→前进的优势",tip:"ad+vantage→领先的利益→优势"},
+    {w:"advertise",ph:"/ˈædvətaɪz/",pos:"v.",mean:"做广告；宣传",ex:"They advertise on social media.",exT:"他们在社交媒体做广告。",root:"ad+vert(转)+ise→吸引注意→广告",tip:"advert广告+ise→做广告"},
+    {w:"affair",ph:"/əˈfeər/",pos:"n.",mean:"事情；事务；事件",ex:"This is a private affair.",exT:"这是私事。",root:"af+fair(集市)→集市里的事→事务",tip:"a+fair公平→公平处理事务"},
+    {w:"afford",ph:"/əˈfɔːrd/",pos:"v.",mean:"负担得起；提供",ex:"I can't afford a new car.",exT:"我买不起新车。",root:"af+ford(提供)→提供得起→负担",tip:"af+ford福特车→买得起福特→负担得起"},
+    {w:"aggressive",ph:"/əˈɡresɪv/",pos:"adj.",mean:"好斗的；积极进取的",ex:"He is an aggressive businessman.",exT:"他是积极进取的商人。",root:"ag+gress(走)+ive→向前走→进攻",tip:"aggress进攻+ive→好斗的"},
+    {w:"agriculture",ph:"/ˈæɡrɪkʌltʃər/",pos:"n.",mean:"农业；农学",ex:"Agriculture is vital for food production.",exT:"农业对粮食生产至关重要。",root:"agri(田地)+culture(培育)→农业",tip:"agri农+culture文化→农业文化"},
+    {w:"alert",ph:"/əˈlɜːrt/",pos:"adj./v.",mean:"警觉的；警告",ex:"Stay alert when driving at night.",exT:"夜间开车要保持警觉。",root:"al+ert(竖立)→竖立耳朵→警觉",tip:"alert→all ears竖耳→警觉"},
+    {w:"alternative",ph:"/ɔːlˈtɜːrnətɪv/",pos:"n./adj.",mean:"替代方案；可选择的",ex:"Is there an alternative solution?",exT:"有替代方案吗？",root:"alter(其他)+native→另外的→替代",tip:"alter改变+native本土→改变本土→替代"},
+    {w:"ambition",ph:"/æmˈbɪʃən/",pos:"n.",mean:"雄心；野心；抱负",ex:"He has a great ambition to become a doctor.",exT:"他有成为医生的远大抱负。",root:"ambi(两边)+tion→四处奔走→雄心",tip:"ambi+ition→我有追求→雄心"},
+    {w:"analyze",ph:"/ˈænəlaɪz/",pos:"v.",mean:"分析；研究",ex:"We need to analyze the data carefully.",exT:"我们需要仔细分析数据。",root:"ana(向上)+lyze(松开)→分开来→分析",tip:"ana阿那+lyze利器→用利器剖析→分析"},
+    {w:"annual",ph:"/ˈænjuəl/",pos:"adj.",mean:"每年的；年度的",ex:"The annual report was published.",exT:"年度报告已发布。",root:"annu(年)+al→每年的",tip:"ann年+ual→年年如此→每年的"},
+    {w:"anxiety",ph:"/æŋˈzaɪəti/",pos:"n.",mean:"焦虑；忧虑；渴望",ex:"Exam anxiety affects many students.",exT:"考试焦虑影响很多学生。",root:"anxi(紧张)+ety→焦虑",tip:"anxious焦虑的+ty→焦虑状态"},
+    {w:"apparent",ph:"/əˈpærənt/",pos:"adj.",mean:"明显的；表面上的",ex:"It was apparent that he was lying.",exT:"很明显他在撒谎。",root:"ap+par(出现)+ent→出现→明显",tip:"appear出现+ant→出现了→明显"},
+    {w:"appreciate",ph:"/əˈpriːʃieɪt/",pos:"v.",mean:"欣赏；感激；理解",ex:"I really appreciate your help.",exT:"我真的很感激你的帮助。",root:"ap+preci(价值)+ate→认识价值→欣赏",tip:"apple苹果+reci+ate→苹果公司的感激"},
+    {w:"appropriate",ph:"/əˈproʊpriət/",pos:"adj.",mean:"适当的；合适的",ex:"Wear appropriate clothes to the interview.",exT:"穿着得体的衣服去面试。",root:"ap+propr(自己)+iate→自己合适的",tip:"app合适+ro+priate→合适的app→适当"},
+    {w:"approve",ph:"/əˈpruːv/",pos:"v.",mean:"批准；赞成；认可",ex:"The manager approved the plan.",exT:"经理批准了计划。",root:"ap+prove(证明)→证明可行→批准",tip:"ap(加强)+prove证明→证明可以→批准"},
+    {w:"arrange",ph:"/əˈreɪndʒ/",pos:"v.",mean:"安排；整理；布置",ex:"Please arrange a meeting for tomorrow.",exT:"请安排明天的会议。",root:"ar+range(排列)→排列好→安排",tip:"a+range范围→在范围内排好→安排"},
+    {w:"artificial",ph:"/ˌɑːrtɪˈfɪʃəl/",pos:"adj.",mean:"人工的；人造的；虚假的",ex:"Artificial intelligence is changing the world.",exT:"人工智能正在改变世界。",root:"artifi(技艺)+cial→人工技艺→人造",tip:"art艺术+ificial→人工艺术→人造的"},
+    {w:"aspect",ph:"/ˈæspekt/",pos:"n.",mean:"方面；角度；外观",ex:"Consider every aspect of the problem.",exT:"考虑问题的每个方面。",root:"a+spect(看)→向…看→角度→方面",tip:"as如同+pect看→看的角度→方面"},
+    {w:"assess",ph:"/əˈses/",pos:"v.",mean:"评估；评定；征税",ex:"Teachers assess students regularly.",exT:"老师定期评估学生。",root:"as+sess(坐)→坐下来评判→评估",tip:"as+sess(会议)→开会评定→评估"},
+    {w:"assign",ph:"/əˈsaɪn/",pos:"v.",mean:"分配；指派；布置",ex:"The teacher assigned homework.",exT:"老师布置了作业。",root:"as+sign(标志)→标志分配→指派",tip:"as(向)+sign(签名)→签名分配→指派"},
+    {w:"associate",ph:"/əˈsoʊsieɪt/",pos:"v./n.",mean:"关联；联系；同事",ex:"I associate rainy days with tea.",exT:"我把雨天和喝茶联系起来。",root:"as+soci(社会)+ate→社会联系→关联",tip:"asso阿苏+ciate→与阿苏建立联系"},
+    {w:"assume",ph:"/əˈsuːm/",pos:"v.",mean:"假设；承担；呈现",ex:"Don't assume the worst.",exT:"不要往最坏处想。",root:"as+sume(取)→取以为真→假设",tip:"as(如同)+sume(拿)→拿来当真→假设"},
+    {w:"atmosphere",ph:"/ˈætməsfɪər/",pos:"n.",mean:"大气层；气氛；环境",ex:"The restaurant has a cozy atmosphere.",exT:"餐厅有温馨的气氛。",root:"atmo(气)+sphere(球)→大气层",tip:"atmos气+phere球体→气体圈→大气/气氛"},
+    {w:"attach",ph:"/əˈtætʃ/",pos:"v.",mean:"附上；依附；连接",ex:"Please attach your resume to the email.",exT:"请将简历附在邮件中。",root:"at+tach(接触)→接触上→附上",tip:"a+tatch钉子→用钉子钉上→附上"},
+    {w:"attempt",ph:"/əˈtempt/",pos:"v./n.",mean:"尝试；企图",ex:"Don't give up on your first attempt.",exT:"不要在第一次尝试时放弃。",root:"at+tempt(诱惑)→被诱惑而尝试",tip:"at+tempt模板→按模板尝试"},
+    {w:"attitude",ph:"/ˈætɪtuːd/",pos:"n.",mean:"态度；姿态；立场",ex:"A positive attitude leads to success.",exT:"积极的态度导向成功。",root:"attitu(姿势)+de→态度姿势",tip:"attitude→你的态度就是你的高度"},
+    {w:"attract",ph:"/əˈtrækt/",pos:"v.",mean:"吸引；引起",ex:"The exhibition attracted thousands of visitors.",exT:"展览吸引了数千名访客。",root:"at+tract(拉)→拉过来→吸引",tip:"at(向)+tract(拉)→拉向自己→吸引"},
+    {w:"authority",ph:"/ɔːˈθɒrəti/",pos:"n.",mean:"权威；权力；当局",ex:"The police have the authority to arrest.",exT:"警察有权逮捕。",root:"author(作者)+ity→作者权威→权威",tip:"author作者+ity→作者的权威"},
+    {w:"automatic",ph:"/ˌɔːtəˈmætɪk/",pos:"adj.",mean:"自动的；机械的",ex:"The door is automatic.",exT:"这扇门是自动的。",root:"auto(自己)+mat(机器)+ic→自动",tip:"auto自动+matic→自动机械"},
+    {w:"available",ph:"/əˈveɪləbəl/",pos:"adj.",mean:"可用的；可获得的；有空的",ex:"Is the room available tomorrow?",exT:"明天这个房间有空吗？",root:"avail(有用)+able→能用的→可用",tip:"avail有用+able能→能用的→可用"},
+    {w:"average",ph:"/ˈævərɪdʒ/",pos:"adj./n.",mean:"平均的；普通的；平均数",ex:"The average score was 75.",exT:"平均分是75分。",root:"avera+ge→平均划齐",tip:"ave大街+rage愤怒→普通愤怒→平均"},
+    {w:"aware",ph:"/əˈweər/",pos:"adj.",mean:"意识到的；知道的",ex:"Are you aware of the risks?",exT:"你意识到风险了吗？",root:"a+ware(注意)→注意到→意识到",tip:"a+ware警觉→保持警觉→意识到"},
+    {w:"barrier",ph:"/ˈbæriər/",pos:"n.",mean:"障碍；屏障；壁垒",ex:"Language is a barrier to communication.",exT:"语言是沟通的障碍。",root:"bar(栏)+rier→栏杆→障碍",tip:"bar酒吧+rier→酒吧隔断→障碍"},
+    {w:"behave",ph:"/bɪˈheɪv/",pos:"v.",mean:"行为；举止；表现",ex:"Please behave yourself at the party.",exT:"在派对上请注意举止。",root:"be+have(有)→持有某种行为→行为",tip:"be是+have有→有某种举止→行为"},
+    {w:"benefit",ph:"/ˈbenɪfɪt/",pos:"n./v.",mean:"好处；利益；有益于",ex:"Exercise has many health benefits.",exT:"锻炼对健康有很多好处。",root:"bene(好)+fit(做)→做好事→好处",tip:"bene善+fit合适→善合适→好处"},
+    {w:"blame",ph:"/bleɪm/",pos:"v./n.",mean:"责备；责怪；过错",ex:"Don't blame others for your mistakes.",exT:"不要因自己的错误责怪别人。",root:"blam→blasphem(亵渎)→责备",tip:"blame→b+lame跛脚→责怪跛子"},
+    {w:"budget",ph:"/ˈbʌdʒɪt/",pos:"n./v.",mean:"预算；预算的",ex:"We need to stick to our budget.",exT:"我们需要坚守预算。",root:"budge(小皮包)+t→装钱的小包→预算",tip:"bud花蕾+get→精打细算→预算"},
+    {w:"capable",ph:"/ˈkeɪpəbəl/",pos:"adj.",mean:"有能力的；能干的",ex:"She is capable of solving complex problems.",exT:"她有能力解决复杂问题。",root:"cap(取)+able→能拿到→有能力",tip:"cap帽子+able→戴帽有能力→有能力的"},
+    {w:"career",ph:"/kəˈrɪər/",pos:"n.",mean:"职业；事业；生涯",ex:"She has a successful career in medicine.",exT:"她在医学领域有成功的职业生涯。",root:"carr(车)+eer→驾车前进→职业道路",tip:"car汽车+eer→开车走职业道路"},
+    {w:"casual",ph:"/ˈkæʒuəl/",pos:"adj.",mean:"随意的；非正式的；偶然的",ex:"It's a casual dress code.",exT:"着装是休闲风格。",root:"cas(偶然)+ual→偶然的→随意",tip:"case情况+ual→随案情→随意"},
+    {w:"category",ph:"/ˈkætəɡɔːri/",pos:"n.",mean:"类别；类型；范畴",ex:"Books are divided into different categories.",exT:"书被分为不同类别。",root:"cate(向下)+gory(集合)→分类集合",tip:"cate(切)+gory→切分→类别"},
+    {w:"cause",ph:"/kɔːz/",pos:"n./v.",mean:"原因；事业；导致",ex:"Pollution causes many diseases.",exT:"污染导致许多疾病。",root:"caus(理由)+e→理由→原因",tip:"cause→因果关系的因"},
+    {w:"challenge",ph:"/ˈtʃælɪndʒ/",pos:"n./v.",mean:"挑战；质疑",ex:"Learning a new language is a challenge.",exT:"学习一门新语言是挑战。",root:"chall+enge引擎→发动引擎→挑战",tip:"challenge→全力以赴才能完成"},
+    {w:"circumstance",ph:"/ˈsɜːrkəmstæns/",pos:"n.",mean:"情况；环境；境况",ex:"Under these circumstances, we must act.",exT:"在这些情况下我们必须行动。",root:"circum(周围)+stance(站立)→环境",tip:"circum圆周+stance立场→周围立场→情况"},
+    {w:"cite",ph:"/saɪt/",pos:"v.",mean:"引用；列举；传唤",ex:"Please cite your sources.",exT:"请引用你的资料来源。",root:"cit(唤起)+e→唤起→引用",tip:"cite→引用文献"},
+    {w:"citizen",ph:"/ˈsɪtɪzən/",pos:"n.",mean:"公民；市民；居民",ex:"Every citizen has rights and duties.",exT:"每个公民都有权利和义务。",root:"cit(城市)+izen→城市中人→市民",tip:"city城市+zen禅→城市禅者→公民"},
+    {w:"civilization",ph:"/ˌsɪvələˈzeɪʃən/",pos:"n.",mean:"文明；文化；文明社会",ex:"Ancient civilizations built great structures.",exT:"古代文明建造了伟大的建筑。",root:"civil(公民)+ization→公民化→文明",tip:"civil文明+ization→文明化"},
+    {w:"claim",ph:"/kleɪm/",pos:"v./n.",mean:"声称；主张；要求",ex:"He claimed to be innocent.",exT:"他声称自己是无辜的。",root:"clam(呼喊)+→大声说→声称",tip:"claim→大声宣称"},
+    {w:"colleague",ph:"/ˈkɒliːɡ/",pos:"n.",mean:"同事；同僚",ex:"My colleagues are very helpful.",exT:"我的同事们非常乐于助人。",root:"col(共)+league(联盟)→同事",tip:"col合作+league联盟→工作联盟→同事"},
+    {w:"commercial",ph:"/kəˈmɜːrʃəl/",pos:"adj./n.",mean:"商业的；商业广告",ex:"The commercial district is very busy.",exT:"商业区非常繁忙。",root:"commer(商业)+cial→商业的",tip:"com+mercial市场→商场里的→商业的"},
+    {w:"commit",ph:"/kəˈmɪt/",pos:"v.",mean:"承诺；犯（罪）；投入",ex:"He committed himself to the project.",exT:"他全身心投入项目。",root:"com+mit(送)→送出去→承诺",tip:"com全部+mit送→全部送出→承诺/投入"},
+    {w:"communicate",ph:"/kəˈmjuːnɪkeɪt/",pos:"v.",mean:"交流；沟通；传达",ex:"It's important to communicate clearly.",exT:"清晰沟通非常重要。",root:"commun(共同)+icate→共同分享→交流",tip:"commun共同+icate→共同行动→交流"},
+    {w:"community",ph:"/kəˈmjuːnəti/",pos:"n.",mean:"社区；共同体；社会",ex:"We should serve the community.",exT:"我们应该服务社区。",root:"commun(共同)+ity→共同体→社区",tip:"commun共同+ity→共同生活→社区"},
+    {w:"compare",ph:"/kəmˈpeər/",pos:"v.",mean:"比较；对比",ex:"Compare these two products before buying.",exT:"购买前比较这两个产品。",root:"com+pare(相等)→对等比较→比较",tip:"com一起+pare相等→放在一起比→比较"},
+    {w:"compete",ph:"/kəmˈpiːt/",pos:"v.",mean:"竞争；参加比赛",ex:"Many companies compete for customers.",exT:"许多公司为顾客竞争。",root:"com+pete(寻求)→共同寻求→竞争",tip:"com一起+pete寻求→一起争→竞争"},
+    {w:"complex",ph:"/ˈkɒmpleks/",pos:"adj./n.",mean:"复杂的；综合体",ex:"The problem is very complex.",exT:"这个问题非常复杂。",root:"com+plex(编织)→编织在一起→复杂",tip:"com全部+plex折叠→层层叠叠→复杂"},
+    {w:"concentrate",ph:"/ˈkɒnsəntreɪt/",pos:"v.",mean:"集中；专注；浓缩",ex:"Please concentrate on your work.",exT:"请专注于你的工作。",root:"con+centr(中心)+ate→向中心→集中",tip:"con全部+center中心+ate→向中心聚集→集中"},
+    {w:"concept",ph:"/ˈkɒnsept/",pos:"n.",mean:"概念；观念；想法",ex:"The concept of freedom is universal.",exT:"自由的概念是普世的。",root:"con+cept(取)→取出来的想法→概念",tip:"con共同+cept取→共同取得的理解→概念"},
+    {w:"concern",ph:"/kənˈsɜːrn/",pos:"v./n.",mean:"关心；涉及；担忧",ex:"I'm concerned about your health.",exT:"我担心你的健康。",root:"con+cern(筛选)→筛选关注→关心",tip:"con全+cern关心→全心关心→担忧"},
+    {w:"condition",ph:"/kənˈdɪʃən/",pos:"n.",mean:"条件；状况；状态",ex:"The car is in good condition.",exT:"这辆车状况良好。",root:"con+dit(给)+ion→给出条件→条件",tip:"con共同+dition设定→共同设定→条件"},
+    {w:"confirm",ph:"/kənˈfɜːrm/",pos:"v.",mean:"确认；证实；批准",ex:"Please confirm your reservation.",exT:"请确认您的预订。",root:"con+firm(坚固)→使坚固→确认",tip:"con加强+firm坚定→坚定确认"},
+    {w:"conflict",ph:"/ˈkɒnflɪkt/",pos:"n./v.",mean:"冲突；矛盾；抵触",ex:"There is a conflict between the two parties.",exT:"两党之间存在冲突。",root:"con+flict(打击)→相互打击→冲突",tip:"con共同+flict打→互打→冲突"},
+    {w:"conscious",ph:"/ˈkɒnʃəs/",pos:"adj.",mean:"有意识的；自觉的",ex:"She was conscious of being watched.",exT:"她意识到有人在看她。",root:"con+sci(知道)+ous→知道的→有意识",tip:"con+science科学→科学地意识到→有意识"},
+    {w:"consequence",ph:"/ˈkɒnsɪkwəns/",pos:"n.",mean:"结果；后果；重要性",ex:"Think about the consequences of your actions.",exT:"考虑你行为的后果。",root:"con+sequ(跟随)+ence→跟随而来→结果",tip:"con+sequence序列→接下来的序列→后果"},
+    {w:"considerable",ph:"/kənˈsɪdərəbəl/",pos:"adj.",mean:"相当大的；值得考虑的",ex:"There is a considerable amount of work.",exT:"有相当多的工作。",root:"consider(考虑)+able→值得考虑→相当大",tip:"consider考虑+able→值得考虑的→相当大"},
+    {w:"consistent",ph:"/kənˈsɪstənt/",pos:"adj.",mean:"一致的；始终如一的",ex:"Be consistent in your efforts.",exT:"在努力上要始终如一。",root:"con+sist(站)+ent→一直站着→一致",tip:"con共同+sist站→站在一起→一致"},
+    {w:"construct",ph:"/kənˈstrʌkt/",pos:"v.",mean:"建造；构建；创立",ex:"They constructed a new bridge.",exT:"他们建造了一座新桥。",root:"con+struct(建造)→建造",tip:"con+struct结构→建造结构→构建"},
+    {w:"consume",ph:"/kənˈsjuːm/",pos:"v.",mean:"消耗；消费；吃喝",ex:"Cars consume a lot of fuel.",exT:"汽车消耗大量燃料。",root:"con+sume(取)→全部取走→消耗",tip:"con全部+sume拿→全部拿走→消耗"},
+    {w:"contribute",ph:"/kənˈtrɪbjuːt/",pos:"v.",mean:"贡献；捐助；投稿",ex:"Everyone should contribute to society.",exT:"每个人都应该为社会做贡献。",root:"con+tribut(给)+e→共同给予→贡献",tip:"con+tribute致敬→致敬贡献"},
+    {w:"controversial",ph:"/ˌkɒntrəˈvɜːrʃəl/",pos:"adj.",mean:"有争议的；引起争论的",ex:"The new policy is highly controversial.",exT:"这项新政策极具争议。",root:"contro(相反)+vers(转)+ial→争议",tip:"contra反对+versial→被很多人反对→争议"},
+    {w:"convenient",ph:"/kənˈviːniənt/",pos:"adj.",mean:"方便的；便利的",ex:"The location is very convenient.",exT:"这个位置非常方便。",root:"con+ven(来)+ient→来得方便→便利",tip:"con+venue(场地)→场地好找→方便"},
+    {w:"cooperate",ph:"/koʊˈɒpəreɪt/",pos:"v.",mean:"合作；配合",ex:"We need to cooperate to solve this.",exT:"我们需要合作解决这个问题。",root:"co+operate(操作)→共同操作→合作",tip:"co共同+operate操作→共同操作→合作"},
+    {w:"creative",ph:"/kriˈeɪtɪv/",pos:"adj.",mean:"创造性的；有创意的",ex:"She is a very creative designer.",exT:"她是一位非常有创意的设计师。",root:"creat(创造)+ive→创造性的",tip:"create创造+ive→有创造力的"},
+    {w:"crisis",ph:"/ˈkraɪsɪs/",pos:"n.",mean:"危机；危险时刻",ex:"The company is facing a financial crisis.",exT:"公司正面临财务危机。",root:"cris(分)+is→分开→关键判断→危机",tip:"cry哭+sis→哭泣的时刻→危机"},
+    {w:"critical",ph:"/ˈkrɪtɪkəl/",pos:"adj.",mean:"批评的；关键的；严重的",ex:"This is a critical moment.",exT:"这是关键时刻。",root:"crit(判断)+ical→判断的→批评/关键",tip:"critic批评家+al→批评的/关键的"},
+    {w:"culture",ph:"/ˈkʌltʃər/",pos:"n.",mean:"文化；文明；培养",ex:"Every country has its own culture.",exT:"每个国家都有自己的文化。",root:"cult(培育)+ure→培育→文化",tip:"cult崇拜+ure→崇拜的产物→文化"},
+    {w:"curious",ph:"/ˈkjʊəriəs/",pos:"adj.",mean:"好奇的；奇怪的",ex:"Children are naturally curious.",exT:"孩子天生好奇。",root:"cur(关心)+ious→过于关心→好奇",tip:"cure治疗+ious→想治好好奇心→好奇的"},
+    {w:"current",ph:"/ˈkɜːrənt/",pos:"adj./n.",mean:"当前的；电流；水流",ex:"What is the current situation?",exT:"当前情况如何？",root:"curr(跑)+ent→流动的→当前/水流",tip:"curr流动+ent→流动的→当前的"},
+    {w:"damage",ph:"/ˈdæmɪdʒ/",pos:"n./v.",mean:"损害；损坏；赔偿金",ex:"The storm caused serious damage.",exT:"风暴造成了严重损害。",root:"dam(损)+age→损坏状态→损害",tip:"damn该死+age→该死的损坏→损害"},
+    {w:"declare",ph:"/dɪˈkleər/",pos:"v.",mean:"声明；宣布；申报",ex:"He declared his love for her.",exT:"他向她表白了爱意。",root:"de+clare(清楚)→清楚地说→声明",tip:"de加强+clare清楚→清楚宣布→声明"},
+    {w:"decline",ph:"/dɪˈklaɪn/",pos:"v./n.",mean:"下降；拒绝；衰退",ex:"Sales declined last month.",exT:"上个月销售额下降了。",root:"de(向下)+cline(斜)→向下斜→下降",tip:"de向下+cline倾斜→向下倾→下降"},
+    {w:"define",ph:"/dɪˈfaɪn/",pos:"v.",mean:"定义；界定；规定",ex:"Please define the problem first.",exT:"请先定义问题。",root:"de+fine(界限)→划定界限→定义",tip:"de+fine精细→精细划定→定义"},
+    {w:"demonstrate",ph:"/ˈdemənstreɪt/",pos:"v.",mean:"证明；示范；示威",ex:"Please demonstrate how to use this.",exT:"请演示如何使用这个。",root:"de+monstr(显示)+ate→显示出来→证明",tip:"demon展示+strate策略→展示策略→示范"},
+    {w:"deny",ph:"/dɪˈnaɪ/",pos:"v.",mean:"否认；拒绝；拒绝给予",ex:"He denied stealing the money.",exT:"他否认偷了钱。",root:"de+ny(不)→不承认→否认",tip:"de+ny(拒绝)→拒绝→否认"},
+    {w:"depend",ph:"/dɪˈpend/",pos:"v.",mean:"依靠；依赖；取决于",ex:"Success depends on hard work.",exT:"成功取决于努力工作。",root:"de+pend(挂)→挂在…上→依靠",tip:"de+pend悬挂→悬挂在→依赖"},
+    {w:"describe",ph:"/dɪˈskraɪb/",pos:"v.",mean:"描述；描写；形容",ex:"Can you describe what happened?",exT:"你能描述发生了什么吗？",root:"de+scribe(写)→写下来→描述",tip:"de+scribe写→写下描述→描述"},
+    {w:"determine",ph:"/dɪˈtɜːrmɪn/",pos:"v.",mean:"决定；确定；测定",ex:"Your attitude determines your success.",exT:"你的态度决定你的成功。",root:"de+termin(终止)+e→终止界限→决定",tip:"de+termine终点→到达终点→决定"},
+    {w:"develop",ph:"/dɪˈveləp/",pos:"v.",mean:"发展；开发；冲洗",ex:"China has developed rapidly.",exT:"中国发展迅速。",root:"de+velop(包裹)→打开包裹→发展",tip:"de打开+velop包裹→打开包裹→发展"},
+    {w:"difference",ph:"/ˈdɪfrəns/",pos:"n.",mean:"差异；不同；分歧",ex:"What's the difference between them?",exT:"它们有什么区别？",root:"differ(不同)+ence→不同之处→差异",tip:"differ不同+ence→不同的程度→差异"},
+    {w:"distinguish",ph:"/dɪˈstɪŋɡwɪʃ/",pos:"v.",mean:"区别；辨别；使杰出",ex:"Can you distinguish the twins?",exT:"你能区分这对双胞胎吗？",root:"dis+stingu(刺)+ish→刺出不同→区别",tip:"dis区分+tinguish→区分开来→辨别"},
+    {w:"distribute",ph:"/dɪˈstrɪbjuːt/",pos:"v.",mean:"分配；分发；分布",ex:"Food was distributed to the poor.",exT:"食物被分发给穷人。",root:"dis+tribut(给)+e→分别给予→分配",tip:"dis分开+tribute贡献→分别贡献→分发"},
+    {w:"diverse",ph:"/daɪˈvɜːrs/",pos:"adj.",mean:"多样的；不同的；多元的",ex:"The city has a diverse population.",exT:"这座城市人口多元。",root:"di+vers(转)+e→向不同方向转→多样",tip:"di两个+verse方向→多个方向→多样"},
+    {w:"dominate",ph:"/ˈdɒmɪneɪt/",pos:"v.",mean:"支配；控制；主导",ex:"China dominates the manufacturing sector.",exT:"中国主导制造业。",root:"domin(主人)+ate→做主人→支配",tip:"dom(domain领域)+inate→掌控领域→支配"},
+    {w:"economy",ph:"/ɪˈkɒnəmi/",pos:"n.",mean:"经济；节约；经济学",ex:"The economy is growing steadily.",exT:"经济稳步增长。",root:"eco(家庭)+nom(管理)+y→管家→经济",tip:"eco家+nomy管理→家庭管理→经济"},
+    {w:"education",ph:"/ˌedʒuˈkeɪʃən/",pos:"n.",mean:"教育；培养；教育学",ex:"Education is the key to success.",exT:"教育是成功的关键。",root:"edu(引导)+cation→引导出来→教育",tip:"edu引导+cation→引导出潜力→教育"},
+    {w:"effective",ph:"/ɪˈfektɪv/",pos:"adj.",mean:"有效的；实际的",ex:"Exercise is effective for weight loss.",exT:"锻炼对减肥有效。",root:"effect(效果)+ive→有效果的→有效",tip:"effect效果+ive→有效果→有效的"},
+    {w:"efficient",ph:"/ɪˈfɪʃənt/",pos:"adj.",mean:"高效的；有能力的",ex:"We need a more efficient system.",exT:"我们需要更高效的系统。",root:"ef+fici(做)+ent→做得好→高效",tip:"effect+ient→有效果的→高效的"},
+    {w:"effort",ph:"/ˈefərt/",pos:"n.",mean:"努力；尽力；成就",ex:"Success requires great effort.",exT:"成功需要巨大努力。",root:"ef+fort(强)→强力输出→努力",tip:"ef out+fort力量→向外出力→努力"},
+    {w:"eliminate",ph:"/ɪˈlɪmɪneɪt/",pos:"v.",mean:"消除；淘汰；排除",ex:"We must eliminate waste.",exT:"我们必须消除浪费。",root:"e+limin(阈值)+ate→越过阈值→消除",tip:"e out+limin门槛+ate→踢出门槛→淘汰"},
+    {w:"emerge",ph:"/ɪˈmɜːrdʒ/",pos:"v.",mean:"出现；浮现；兴起",ex:"New technologies emerge every year.",exT:"每年都有新技术出现。",root:"e+merge(沉)→从水中浮出→出现",tip:"e out+merge合并→从中涌现→出现"},
+    {w:"emphasis",ph:"/ˈemfəsɪs/",pos:"n.",mean:"强调；重点；重要性",ex:"The teacher put emphasis on grammar.",exT:"老师强调了语法。",root:"em+phas(显示)+is→显示出来→强调",tip:"em加强+phasis展示→加强展示→强调"},
+    {w:"encourage",ph:"/ɪnˈkɜːrɪdʒ/",pos:"v.",mean:"鼓励；激励；支持",ex:"Parents should encourage their children.",exT:"父母应该鼓励孩子。",root:"en+courage(勇气)→给予勇气→鼓励",tip:"en给予+courage勇气→给予勇气→鼓励"},
+    {w:"enormous",ph:"/ɪˈnɔːrməs/",pos:"adj.",mean:"巨大的；庞大的",ex:"The building is enormous.",exT:"这栋建筑非常巨大。",root:"e+norm(规范)+ous→超出规范→巨大",tip:"e超出+norm正常→超出正常→巨大"},
+    {w:"ensure",ph:"/ɪnˈʃʊər/",pos:"v.",mean:"确保；保证；使安全",ex:"Please ensure the door is locked.",exT:"请确保门已锁好。",root:"en+sure(确定)→使确定→确保",tip:"en使+sure确定→使确定→确保"},
+    {w:"environment",ph:"/ɪnˈvaɪrənmənt/",pos:"n.",mean:"环境；自然环境；周围情况",ex:"We must protect the environment.",exT:"我们必须保护环境。",root:"environ(周围)+ment→周围的东西→环境",tip:"environ周围+ment→周围状态→环境"},
+    {w:"essential",ph:"/ɪˈsenʃəl/",pos:"adj.",mean:"必不可少的；本质的；基本的",ex:"Water is essential for life.",exT:"水对生命必不可少。",root:"esse(存在)+ntial→存在的核心→本质的",tip:"essence本质+ial→本质的→必不可少"},
+    {w:"establish",ph:"/ɪˈstæblɪʃ/",pos:"v.",mean:"建立；建立；确立",ex:"The company was established in 1990.",exT:"该公司成立于1990年。",root:"e+stab(稳固)+lish→使稳固→建立",tip:"e+stable稳定+ish→使稳定→建立"},
+    {w:"evaluate",ph:"/ɪˈvæljueɪt/",pos:"v.",mean:"评估；评价；计算",ex:"We need to evaluate the results.",exT:"我们需要评估结果。",root:"e+valu(价值)+ate→给出价值→评估",tip:"e out+value价值+ate→提出价值→评估"},
+    {w:"evidence",ph:"/ˈevɪdəns/",pos:"n.",mean:"证据；证明；迹象",ex:"The evidence points to him.",exT:"证据指向他。",root:"e+vid(看)+ence→看到的东西→证据",tip:"evident明显的+ce→明显的证明→证据"},
+    {w:"examine",ph:"/ɪɡˈzæmɪn/",pos:"v.",mean:"检查；审查；考试",ex:"The doctor examined the patient.",exT:"医生检查了病人。",root:"ex+amin(推动)+e→向外推动→检查",tip:"exam考试+ine→进行考试检查→检查"},
+    {w:"except",ph:"/ɪkˈsept/",pos:"prep./conj.",mean:"除了；除非",ex:"Everyone came except Tom.",exT:"除了汤姆，所有人都来了。",root:"ex+cept(取)→取出来→除外",tip:"ex排除+cept取→排除在外→除了"},
+    {w:"expand",ph:"/ɪkˈspænd/",pos:"v.",mean:"扩大；展开；扩张",ex:"The company plans to expand overseas.",exT:"公司计划向海外扩张。",root:"ex+pand(展开)→向外展开→扩大",tip:"ex向外+pand展开→向外展开→扩大"},
+    {w:"expect",ph:"/ɪkˈspekt/",pos:"v.",mean:"预计；期望；要求",ex:"I expect you to be on time.",exT:"我期望你准时到。",root:"ex+pect(看)→向外看→期待",tip:"ex out+pect看→向外期待→期望"},
+    {w:"experience",ph:"/ɪkˈspɪəriəns/",pos:"n./v.",mean:"经验；经历；体验",ex:"Experience is the best teacher.",exT:"经验是最好的老师。",root:"ex+peri(尝试)+ence→尝试得来→经验",tip:"expert专家+ience→有专家经验→经验"},
+    {w:"experiment",ph:"/ɪkˈsperɪmənt/",pos:"n./v.",mean:"实验；试验",ex:"Scientists conduct experiments.",exT:"科学家进行实验。",root:"ex+peri(尝试)+ment→尝试→实验",tip:"expert专家+iment→专家尝试→实验"},
+    {w:"explain",ph:"/ɪkˈspleɪn/",pos:"v.",mean:"解释；说明；阐述",ex:"Can you explain this concept?",exT:"你能解释这个概念吗？",root:"ex+plain(平)→摊平→解释清楚",tip:"ex向外+plain平原→铺平→解释清楚"},
+    {w:"explore",ph:"/ɪkˈsplɔːr/",pos:"v.",mean:"探索；探险；研究",ex:"We explored the forest.",exT:"我们探索了森林。",root:"ex+plore(哭泣/找)→向外找→探索",tip:"ex out+plore哭出→哭着探索→探险"},
+    {w:"expose",ph:"/ɪkˈspoʊz/",pos:"v.",mean:"暴露；揭露；使接触",ex:"The report exposed the corruption.",exT:"报告揭露了腐败。",root:"ex+pose(放)→向外放→暴露",tip:"ex out+pose姿势→摆出→暴露"},
+    {w:"extensive",ph:"/ɪkˈstensɪv/",pos:"adj.",mean:"广泛的；大量的；广博的",ex:"She has extensive experience.",exT:"她有丰富的经验。",root:"ex+tens(伸展)+ive→向外伸展→广泛",tip:"extend扩展+ive→扩展的→广泛的"},
+    {w:"factor",ph:"/ˈfæktər/",pos:"n.",mean:"因素；要素；因子",ex:"Many factors affect the result.",exT:"许多因素影响结果。",root:"fact(做)+or→做成的东西→因素",tip:"fact事实+or→影响事实的→因素"},
+    {w:"failure",ph:"/ˈfeɪljər/",pos:"n.",mean:"失败；故障；未能",ex:"Failure is the mother of success.",exT:"失败是成功之母。",root:"fail(失败)+ure→失败状态→失败",tip:"fail失败+ure→失败的结果→失败"},
+    {w:"familiar",ph:"/fəˈmɪliər/",pos:"adj.",mean:"熟悉的；家常的；亲密的",ex:"Are you familiar with this topic?",exT:"你熟悉这个话题吗？",root:"famili(家庭)+ar→家庭般熟悉→熟悉",tip:"family家庭+ar→像家人一样→熟悉"},
+    {w:"feature",ph:"/ˈfiːtʃər/",pos:"n./v.",mean:"特征；特点；以…为特色",ex:"The phone has many great features.",exT:"这部手机有很多优秀特性。",root:"feat(做)+ure→做出来的特点→特征",tip:"feat特技+ure→特技性质→特征"},
+    {w:"figure",ph:"/ˈfɪɡjər/",pos:"n./v.",mean:"数字；图形；认为；计算",ex:"Can you figure out the answer?",exT:"你能算出答案吗？",root:"figur(形状)+e→形状→图形/数字",tip:"fig图+ure状态→图形/数字"},
+    {w:"flexible",ph:"/ˈfleksɪbəl/",pos:"adj.",mean:"灵活的；柔韧的；可变通的",ex:"We need a flexible approach.",exT:"我们需要灵活的方法。",root:"flex(弯曲)+ible→可以弯曲→灵活",tip:"flex弯曲+ible能→能弯曲→灵活的"},
+    {w:"focus",ph:"/ˈfoʊkəs/",pos:"v./n.",mean:"集中；聚焦；焦点",ex:"Please focus on the main point.",exT:"请集中在要点上。",root:"foc(炉)+us→炉火集中→焦点",tip:"focus→fo+cus顾客→聚焦顾客→专注"},
+    {w:"forbid",ph:"/fəˈbɪd/",pos:"v.",mean:"禁止；不许",ex:"Smoking is forbidden here.",exT:"这里禁止吸烟。",root:"for(对抗)+bid(命令)→命令对抗→禁止",tip:"for反对+bid命令→反对命令→禁止"},
+    {w:"formal",ph:"/ˈfɔːrməl/",pos:"adj.",mean:"正式的；正规的；形式的",ex:"Please wear formal attire.",exT:"请穿正装。",root:"form(形式)+al→有形式的→正式",tip:"form形式+al→有形式→正式的"},
+    {w:"frequent",ph:"/ˈfriːkwənt/",pos:"adj.",mean:"频繁的；经常的",ex:"He makes frequent trips to Beijing.",exT:"他经常去北京出差。",root:"frequ(多)+ent→多次→频繁",tip:"frequent→free+quent→自由地频繁"},
+    {w:"function",ph:"/ˈfʌŋkʃən/",pos:"n./v.",mean:"功能；作用；运行",ex:"What is the function of this button?",exT:"这个按钮的功能是什么？",root:"funct(完成)+ion→完成的工作→功能",tip:"fun趣味+ction→有趣的功能"},
+    {w:"fundamental",ph:"/ˌfʌndəˈmentəl/",pos:"adj.",mean:"基本的；根本的；基础",ex:"This is a fundamental principle.",exT:"这是一个基本原则。",root:"fund(基础)+amental→基础的",tip:"fund基金+amental→基础金→根本的"},
+    {w:"generate",ph:"/ˈdʒenəreɪt/",pos:"v.",mean:"产生；生成；引起",ex:"Solar panels generate electricity.",exT:"太阳能板发电。",root:"gen(产生)+erate→产生→生成",tip:"gene基因+rate→基因产生→生成"},
+    {w:"global",ph:"/ˈɡloʊbəl/",pos:"adj.",mean:"全球的；全球性的",ex:"Global warming is a serious problem.",exT:"全球变暖是个严重问题。",root:"glob(球)+al→全球的",tip:"globe地球仪+al→地球仪的→全球的"},
+    {w:"graduate",ph:"/ˈɡrædʒuət/",pos:"v./n.",mean:"毕业；渐变；毕业生",ex:"She graduated from Harvard.",exT:"她从哈佛毕业。",root:"gradu(步骤)+ate→一步步→毕业",tip:"grade年级+uate→完成年级→毕业"},
+    {w:"guarantee",ph:"/ˌɡærənˈtiː/",pos:"v./n.",mean:"保证；担保",ex:"I guarantee this product is safe.",exT:"我保证这个产品是安全的。",root:"guarantee→保证人制度",tip:"guar+antee蚂蚁→让蚂蚁保证→担保"},
+    {w:"guideline",ph:"/ˈɡaɪdlaɪn/",pos:"n.",mean:"指导方针；准则",ex:"Follow the company's guidelines.",exT:"遵循公司的指导方针。",root:"guide(引导)+line(线)→引导线→指南",tip:"guide指南+line线→指导路线→准则"},
+    {w:"highlight",ph:"/ˈhaɪlaɪt/",pos:"v./n.",mean:"强调；突出；亮点",ex:"Please highlight the key points.",exT:"请突出重点。",root:"high(高)+light(光)→高亮→突出",tip:"high高+light光→高亮显示→强调"},
+    {w:"identify",ph:"/aɪˈdentɪfaɪ/",pos:"v.",mean:"识别；确认；认同",ex:"Can you identify the problem?",exT:"你能识别问题吗？",root:"ident(同一)+ify→使成为同一→识别",tip:"identity身份+fy→确认身份→识别"},
+    {w:"ignore",ph:"/ɪɡˈnɔːr/",pos:"v.",mean:"忽视；忽略；不理",ex:"Don't ignore warning signs.",exT:"不要忽视警告信号。",root:"i+gnore(知道的反义)→不知道→忽视",tip:"ig不+nore知→不知道→忽视"},
+    {w:"illustrate",ph:"/ˈɪləstreɪt/",pos:"v.",mean:"说明；举例；插图",ex:"Let me illustrate with an example.",exT:"让我用例子来说明。",root:"il+lustr(光)+ate→用光照明→说明",tip:"illus+trate路→用路说明→图解"},
+    {w:"impact",ph:"/ˈɪmpækt/",pos:"n./v.",mean:"影响；冲击；作用",ex:"Technology has a huge impact on life.",exT:"技术对生活影响巨大。",root:"im+pact(压)→压进去→冲击/影响",tip:"im进入+pact打包→打包进去→冲击"},
+    {w:"implement",ph:"/ˈɪmplɪment/",pos:"v./n.",mean:"实施；执行；工具",ex:"We need to implement the plan.",exT:"我们需要实施该计划。",root:"im+plement(填满)→填充完成→实施",tip:"im into+plement完成→完成进去→实施"},
+    {w:"imply",ph:"/ɪmˈplaɪ/",pos:"v.",mean:"暗示；意味着；包含",ex:"His smile implied that he agreed.",exT:"他的微笑暗示他同意了。",root:"im+ply(折叠)→折叠在里面→暗示",tip:"im inside+ply折→折进去→暗含"},
+    {w:"improve",ph:"/ɪmˈpruːv/",pos:"v.",mean:"改善；提高；改进",ex:"You should improve your English.",exT:"你应该提高你的英语。",root:"im+prove(证明)→证明更好→改善",tip:"im加强+prove证明→证明更好→改善"},
+    {w:"indicate",ph:"/ˈɪndɪkeɪt/",pos:"v.",mean:"表明；指示；显示",ex:"The report indicates a decline.",exT:"报告表明有下降。",root:"in+dic(说)+ate→说出来→表明",tip:"index指数+ate→指出→表明"},
+    {w:"individual",ph:"/ˌɪndɪˈvɪdʒuəl/",pos:"adj./n.",mean:"个人的；个体；个人",ex:"Everyone is an individual.",exT:"每个人都是独立的个体。",root:"in+divid(分)+ual→不可再分→个体",tip:"in不+divide分开→不能分→个体"},
+    {w:"influence",ph:"/ˈɪnfluəns/",pos:"n./v.",mean:"影响；作用；势力",ex:"Parents have a great influence on children.",exT:"父母对孩子影响很大。",root:"in+flu(流)+ence→流进去→影响",tip:"in into+fluence流→流进→影响"},
+    {w:"inform",ph:"/ɪnˈfɔːrm/",pos:"v.",mean:"通知；告知；举报",ex:"Please inform me of any changes.",exT:"请将任何变化告知我。",root:"in+form(形式)→给予形式→告知",tip:"in+form表格→填表告知→通知"},
+    {w:"initiative",ph:"/ɪˈnɪʃətɪv/",pos:"n.",mean:"主动性；倡议；首创精神",ex:"Take the initiative to help others.",exT:"主动帮助他人。",root:"initiat(开始)+ive→开始的→主动性",tip:"initial开始+ive→开始行动→主动"},
+    {w:"innovate",ph:"/ˈɪnəveɪt/",pos:"v.",mean:"创新；改革；引进新方法",ex:"Companies must innovate to survive.",exT:"公司必须创新才能生存。",root:"in+nov(新)+ate→引入新的→创新",tip:"in into+nova新星→带来新星→创新"},
+    {w:"inspire",ph:"/ɪnˈspaɪər/",pos:"v.",mean:"激励；鼓舞；启发",ex:"Her story inspired many people.",exT:"她的故事激励了很多人。",root:"in+spire(呼吸)→吹气→激励",tip:"in into+spire呼吸→吹进灵感→激励"},
+    {w:"integrate",ph:"/ˈɪntɪɡreɪt/",pos:"v.",mean:"整合；融合；使完整",ex:"We should integrate theory and practice.",exT:"我们应该整合理论与实践。",root:"integr(完整)+ate→使完整→整合",tip:"integer整数+ate→整合成完整→整合"},
+    {w:"interact",ph:"/ˌɪntərˈækt/",pos:"v.",mean:"互动；相互作用",ex:"Students should interact with teachers.",exT:"学生应该与老师互动。",root:"inter(相互)+act(行动)→相互行动→互动",tip:"inter之间+act行动→相互行动→互动"},
+    {w:"interpret",ph:"/ɪnˈtɜːrprɪt/",pos:"v.",mean:"解释；口译；诠释",ex:"How do you interpret this poem?",exT:"你如何解释这首诗？",root:"inter+pret(价格)→商议价格→解释",tip:"inter之间+pret→在两者之间→口译"},
+    {w:"investigate",ph:"/ɪnˈvestɪɡeɪt/",pos:"v.",mean:"调查；研究；侦查",ex:"Police investigated the crime.",exT:"警察调查了犯罪事件。",root:"in+vestig(追踪)+ate→追踪→调查",tip:"invest投资+igate→投入追查→调查"},
+    {w:"issue",ph:"/ˈɪʃuː/",pos:"n./v.",mean:"问题；发行；发出",ex:"This is an important issue.",exT:"这是一个重要问题。",root:"issu(出)+e→出来→发出/问题",tip:"is是+sue起诉→是否起诉→问题"},
+    {w:"justify",ph:"/ˈdʒʌstɪfaɪ/",pos:"v.",mean:"证明…有理；为…辩护",ex:"How can you justify such behavior?",exT:"你怎么为这种行为辩护？",root:"just(公正)+ify→使公正→证明合理",tip:"just公正+ify使→使公正→辩护"},
+    {w:"label",ph:"/ˈleɪbəl/",pos:"n./v.",mean:"标签；标记；把…称为",ex:"Read the label before use.",exT:"使用前请阅读标签。",root:"lab(工作)+el→工作标记→标签",tip:"label→贴标签标记"},
+    {w:"launch",ph:"/lɔːntʃ/",pos:"v./n.",mean:"发射；发布；发起",ex:"They launched a new product.",exT:"他们发布了一款新产品。",root:"launch→推出/发射",tip:"launch→向前投出→发射/发布"},
+    {w:"maintain",ph:"/meɪnˈteɪn/",pos:"v.",mean:"维持；保持；维修",ex:"We need to maintain good habits.",exT:"我们需要保持好习惯。",root:"main+tain(持有)→持有→维持",tip:"main主要+tain持有→持有主要→维持"},
+    {w:"majority",ph:"/məˈdʒɒrəti/",pos:"n.",mean:"多数；大多数；成年",ex:"The majority of students passed.",exT:"大多数学生通过了考试。",root:"major(大)+ity→大的数量→多数",tip:"major大+ity→大多数→多数"},
+    {w:"manage",ph:"/ˈmænɪdʒ/",pos:"v.",mean:"管理；处理；设法",ex:"She manages a large team.",exT:"她管理一个大团队。",root:"man(手)+age→用手操控→管理",tip:"man男人+age年龄→有年龄的人管理→管理"},
+    {w:"mechanism",ph:"/ˈmekənɪzəm/",pos:"n.",mean:"机制；机械装置；原理",ex:"What is the mechanism behind this?",exT:"这背后的机制是什么？",root:"mechan(机器)+ism→机器原理→机制",tip:"mechanic机械+ism→机械原理→机制"},
+    {w:"migrate",ph:"/maɪˈɡreɪt/",pos:"v.",mean:"迁移；移居；移动",ex:"Birds migrate south in winter.",exT:"鸟类冬天向南迁移。",root:"migr(移动)+ate→移动→迁移",tip:"migrate→mi+grate格子→穿越格子→迁移"},
+    {w:"modify",ph:"/ˈmɒdɪfaɪ/",pos:"v.",mean:"修改；修饰；更改",ex:"Please modify the document.",exT:"请修改文件。",root:"mod(模式)+ify→改变模式→修改",tip:"mode模式+ify→改变模式→修改"},
+    {w:"motivate",ph:"/ˈmoʊtɪveɪt/",pos:"v.",mean:"激励；激发；推动",ex:"Money alone cannot motivate employees.",exT:"金钱本身不能激励员工。",root:"motiv(运动)+ate→使运动→激励",tip:"motive动机+ate→给动机→激励"},
+    {w:"negotiate",ph:"/nɪˈɡoʊʃieɪt/",pos:"v.",mean:"谈判；协商；议价",ex:"We need to negotiate a better deal.",exT:"我们需要协商一个更好的协议。",root:"neg+otiate(经营)→共同经营→协商",tip:"neg否定+otiate→从否定中找共识→谈判"},
+    {w:"observe",ph:"/əbˈzɜːrv/",pos:"v.",mean:"观察；遵守；评论",ex:"Scientists observe nature carefully.",exT:"科学家仔细观察自然。",root:"ob+serve(保持)→保持注视→观察",tip:"ob向+serve服务→关注服务→观察"},
+    {w:"obtain",ph:"/əbˈteɪn/",pos:"v.",mean:"获得；得到；存在",ex:"How did you obtain this information?",exT:"你是如何获得这个信息的？",root:"ob+tain(持有)→持有→获得",tip:"ob向+tain拿→向那边拿→获得"},
+    {w:"obvious",ph:"/ˈɒbviəs/",pos:"adj.",mean:"明显的；显然的",ex:"The answer is obvious.",exT:"答案很明显。",root:"ob+vi(路)+ous→在路上→明显",tip:"ob在+via路上→在大路上→明显"},
+    {w:"occur",ph:"/əˈkɜːr/",pos:"v.",mean:"发生；出现；存在",ex:"The accident occurred last night.",exT:"事故发生在昨晚。",root:"oc+cur(跑)→跑出来→发生",tip:"oc+cur跑→跑出来→发生"},
+    {w:"opportunity",ph:"/ˌɒpəˈtjuːnəti/",pos:"n.",mean:"机会；时机；机遇",ex:"Don't miss this great opportunity.",exT:"不要错过这个好机会。",root:"op+port(港口)+unity→进港时机→机会",tip:"oppor+tunity→到港口的时机→机会"},
+    {w:"organize",ph:"/ˈɔːrɡənaɪz/",pos:"v.",mean:"组织；安排；整理",ex:"She organized the conference.",exT:"她组织了会议。",root:"organ(器官)+ize→使有器官→组织",tip:"organ器官+ize→使成器官→有组织"},
+    {w:"overcome",ph:"/ˌoʊvərˈkʌm/",pos:"v.",mean:"克服；战胜；压倒",ex:"You can overcome any obstacle.",exT:"你能克服任何障碍。",root:"over(超过)+come(来)→超越而来→克服",tip:"over超过+come来→超越来→克服"},
+    {w:"participate",ph:"/pɑːrˈtɪsɪpeɪt/",pos:"v.",mean:"参加；参与",ex:"Everyone should participate in class.",exT:"每个人都应该参与课堂。",root:"parti(部分)+cip(取)+ate→取一部分→参与",tip:"part部分+icipate→参与一部分→参加"},
+    {w:"perceive",ph:"/pərˈsiːv/",pos:"v.",mean:"感知；认为；察觉",ex:"How do you perceive this problem?",exT:"你如何看待这个问题？",root:"per+ceive(取)→通过感官取得→感知",tip:"per通过+ceive接收→接收信号→感知"},
+    {w:"perspective",ph:"/pərˈspektɪv/",pos:"n.",mean:"观点；视角；透视",ex:"Try to see things from a new perspective.",exT:"试着从新角度看事情。",root:"per+spect(看)+ive→看透→视角",tip:"per+spective(景色)→看穿景色→视角"},
+    {w:"potential",ph:"/pəˈtenʃəl/",pos:"adj./n.",mean:"潜在的；可能的；潜力",ex:"You have great potential.",exT:"你有很大的潜力。",root:"pot(能力)+ential→有能力的→潜力",tip:"pot(罐子)+ential→罐子里的潜力→潜力"},
+    {w:"predict",ph:"/prɪˈdɪkt/",pos:"v.",mean:"预测；预言；预报",ex:"It's hard to predict the future.",exT:"很难预测未来。",root:"pre(前)+dict(说)→提前说→预测",tip:"pre之前+dict说→提前说→预测"},
+    {w:"preserve",ph:"/prɪˈzɜːrv/",pos:"v.",mean:"保护；保存；保留",ex:"We should preserve our traditions.",exT:"我们应该保护传统。",root:"pre+serve(保持)→提前保持→保存",tip:"pre提前+serve服务→提前服务→保存"},
+    {w:"principle",ph:"/ˈprɪnsɪpəl/",pos:"n.",mean:"原则；原理；道义",ex:"Stick to your principles.",exT:"坚守你的原则。",root:"princ(第一)+iple→第一的东西→原则",tip:"prince王子+iple→王子的规则→原则"},
+    {w:"priority",ph:"/praɪˈɒrəti/",pos:"n.",mean:"优先；优先权；重点",ex:"Family is my top priority.",exT:"家庭是我的首要任务。",root:"prior(之前)+ity→排在前面→优先",tip:"prior之前+ity→排在前面→优先"},
+    {w:"process",ph:"/ˈprɒses/",pos:"n./v.",mean:"过程；处理；加工",ex:"Learning is a long process.",exT:"学习是一个漫长的过程。",root:"pro+cess(走)→向前走→过程",tip:"pro向前+cess走→向前走的步骤→过程"},
+    {w:"professional",ph:"/prəˈfeʃənəl/",pos:"adj./n.",mean:"专业的；职业的；专业人士",ex:"He is a professional athlete.",exT:"他是一名职业运动员。",root:"profess(声称)+ional→声称专业→专业",tip:"profession职业+al→职业的→专业的"},
+    {w:"promote",ph:"/prəˈmoʊt/",pos:"v.",mean:"促进；提升；宣传",ex:"Exercise promotes good health.",exT:"锻炼促进健康。",root:"pro+mote(移动)→向前移动→促进",tip:"pro向前+mote运动→推向前→促进/升职"},
+    {w:"propose",ph:"/prəˈpoʊz/",pos:"v.",mean:"提议；建议；求婚",ex:"I propose we take a break.",exT:"我提议休息一下。",root:"pro+pose(放)→向前放→提议",tip:"pro向前+pose提出→向前提出→提议"},
+    {w:"protect",ph:"/prəˈtekt/",pos:"v.",mean:"保护；防护",ex:"Wear sunscreen to protect your skin.",exT:"涂防晒霜保护皮肤。",root:"pro+tect(覆盖)→覆盖保护→保护",tip:"pro向前+tect盖→向前盖住→保护"},
+    {w:"provide",ph:"/prəˈvaɪd/",pos:"v.",mean:"提供；供给；规定",ex:"The school provides free meals.",exT:"学校提供免费餐食。",root:"pro+vide(见)→预见需要→提供",tip:"pro向前+vide看→向前看到需求→提供"},
+    {w:"publish",ph:"/ˈpʌblɪʃ/",pos:"v.",mean:"出版；发表；公布",ex:"She published her first book.",exT:"她出版了她的第一本书。",root:"pub(公众)+lish→使公开→出版",tip:"public公众+ish→向公众发→出版"},
+    {w:"pursue",ph:"/pərˈsjuː/",pos:"v.",mean:"追求；追逐；从事",ex:"Pursue your dreams with passion.",exT:"热情地追求你的梦想。",root:"pur+sue(跟随)→一直跟随→追求",tip:"pur+sue诉讼→追着诉讼→追求"},
+    {w:"qualify",ph:"/ˈkwɒlɪfaɪ/",pos:"v.",mean:"使有资格；取得资格；限定",ex:"You need a degree to qualify.",exT:"你需要学位才能具备资格。",root:"qual(质量)+ify→使有质量→使有资格",tip:"quality质量+ify→有质量→具备资格"},
+    {w:"recognize",ph:"/ˈrekəɡnaɪz/",pos:"v.",mean:"认识；识别；承认",ex:"I recognize his voice.",exT:"我认出了他的声音。",root:"re+cogn(知道)+ize→再次知道→认识",tip:"re再次+cognize了解→再次了解→识别"},
+    {w:"reduce",ph:"/rɪˈdjuːs/",pos:"v.",mean:"减少；降低；使…变为",ex:"We should reduce plastic use.",exT:"我们应该减少塑料使用。",root:"re+duce(引导)→引导向小→减少",tip:"re回+duce引导→引导回来减少→减少"},
+    {w:"reflect",ph:"/rɪˈflekt/",pos:"v.",mean:"反射；反映；思考",ex:"The lake reflects the mountains.",exT:"湖面倒映着山峦。",root:"re+flect(弯曲)→弯曲回来→反射",tip:"re回+flect弯→弯曲回来→反射/反思"},
+    {w:"relate",ph:"/rɪˈleɪt/",pos:"v.",mean:"联系；涉及；讲述",ex:"How does this relate to the topic?",exT:"这与话题有什么关联？",root:"re+late(带)→带回联系→联系",tip:"re回+late→带回关系→联系"},
+    {w:"rely",ph:"/rɪˈlaɪ/",pos:"v.",mean:"依靠；依赖；信任",ex:"You can rely on me.",exT:"你可以依靠我。",root:"re+ly(绑)→绑回来→依靠",tip:"rely→re+ly绑→紧紧绑着→依靠"},
+    {w:"represent",ph:"/ˌreprɪˈzent/",pos:"v.",mean:"代表；表示；描绘",ex:"She represents our school.",exT:"她代表我们学校。",root:"re+present(呈现)→再次呈现→代表",tip:"re+present现在→再次现身→代表"},
+    {w:"require",ph:"/rɪˈkwaɪər/",pos:"v.",mean:"需要；要求；规定",ex:"This job requires experience.",exT:"这份工作需要经验。",root:"re+quire(寻求)→再次寻求→需要",tip:"re+quire查询→不断查询→需要"},
+    {w:"research",ph:"/rɪˈsɜːrtʃ/",pos:"n./v.",mean:"研究；调查；科研",ex:"Research shows exercise is important.",exT:"研究表明锻炼很重要。",root:"re+search(搜索)→反复搜索→研究",tip:"re反复+search搜索→反复搜索→研究"},
+    {w:"reserve",ph:"/rɪˈzɜːrv/",pos:"v./n.",mean:"预订；保留；储备",ex:"I'd like to reserve a table.",exT:"我想预订一张桌子。",root:"re+serve(保持)→保持备用→保留",tip:"re再+serve服务→再次服务保留→预订"},
+    {w:"resolve",ph:"/rɪˈzɒlv/",pos:"v.",mean:"解决；决定；分解",ex:"We need to resolve this conflict.",exT:"我们需要解决这个冲突。",root:"re+solve(松开)→解开→解决",tip:"re+solve解决→重新解开→解决"},
+    {w:"resource",ph:"/rɪˈsɔːrs/",pos:"n.",mean:"资源；财力；谋略",ex:"Water is a precious resource.",exT:"水是宝贵的资源。",root:"re+source(来源)→来源→资源",tip:"re+source来源→可以回来取→资源"},
+    {w:"respond",ph:"/rɪˈspɒnd/",pos:"v.",mean:"回应；回答；响应",ex:"Please respond to my email.",exT:"请回复我的邮件。",root:"re+spond(承诺)→回应承诺→回应",tip:"re回+spond→回应→响应"},
+    {w:"reveal",ph:"/rɪˈviːl/",pos:"v.",mean:"揭示；透露；显示",ex:"The investigation revealed the truth.",exT:"调查揭示了真相。",root:"re+veal(遮盖的反义)→拿掉遮盖→揭示",tip:"re+veal面纱→揭开面纱→揭示"},
+    {w:"significant",ph:"/sɪɡˈnɪfɪkənt/",pos:"adj.",mean:"重要的；显著的；有意义的",ex:"This is a significant achievement.",exT:"这是一个重大成就。",root:"signif(标志)+icant→有标志→重要",tip:"sign标志+ificant→有明显标志→显著"},
+    {w:"solution",ph:"/səˈluːʃən/",pos:"n.",mean:"解决方案；解答；溶液",ex:"We need a creative solution.",exT:"我们需要创造性的解决方案。",root:"solut(松开)+ion→松开困难→解决方案",tip:"solve解决+ution→解决的过程→方案"},
+    {w:"strategy",ph:"/ˈstrætədʒi/",pos:"n.",mean:"策略；战略；计划",ex:"We need a new marketing strategy.",exT:"我们需要新的营销策略。",root:"strat(军队)+egy→军队部署→策略",tip:"strat+egy能量→战略能量→策略"},
+    {w:"struggle",ph:"/ˈstrʌɡəl/",pos:"v./n.",mean:"斗争；挣扎；努力",ex:"He struggled to finish the marathon.",exT:"他挣扎着完成了马拉松。",root:"strugg(扭打)+le→扭打→挣扎",tip:"str+uggle→搅动挣脱→挣扎"},
+    {w:"sufficient",ph:"/səˈfɪʃənt/",pos:"adj.",mean:"足够的；充分的",ex:"Is there sufficient evidence?",exT:"有足够的证据吗？",root:"suf+fici(做)+ent→做得够多→足够",tip:"su+fficient→足够做事→足够的"},
+    {w:"support",ph:"/səˈpɔːrt/",pos:"v./n.",mean:"支持；支撑；赡养",ex:"Thank you for your support.",exT:"感谢你的支持。",root:"sup+port(运)→运来支撑→支持",tip:"sup上+port港口→支撑港口→支持"},
+    {w:"survive",ph:"/sərˈvaɪv/",pos:"v.",mean:"幸存；生存；比…活得长",ex:"Only the fittest survive.",exT:"只有最适应的才能生存。",root:"sur+vive(活)→超越死亡→生存",tip:"sur超过+vive活→超越死亡→幸存"},
+    {w:"technology",ph:"/tekˈnɒlədʒi/",pos:"n.",mean:"技术；科技；工艺",ex:"Technology is changing our lives.",exT:"技术正在改变我们的生活。",root:"techno(技艺)+logy(学科)→技术学",tip:"tech技术+no+logy学→技术学→科技"},
+    {w:"tendency",ph:"/ˈtendənsi/",pos:"n.",mean:"倾向；趋势；偏好",ex:"He has a tendency to be late.",exT:"他有迟到的倾向。",root:"tend(伸展)+ency→向某方向伸→倾向",tip:"tend趋向+ency→趋向的状态→倾向"},
+    {w:"transform",ph:"/trænsˈfɔːrm/",pos:"v.",mean:"改变；变换；转化",ex:"Reading can transform your mind.",exT:"阅读可以改变你的思维。",root:"trans+form(形式)→改变形式→转变",tip:"trans跨越+form形式→跨越形式→变形"},
+    {w:"typically",ph:"/ˈtɪpɪkli/",pos:"adv.",mean:"通常；典型地；一般",ex:"He typically wakes up at 6 AM.",exT:"他通常在早上6点起床。",root:"typical(典型)+ly→典型地→通常",tip:"type类型+ical→典型类型+ly→通常"},
+    {w:"unique",ph:"/juːˈniːk/",pos:"adj.",mean:"独特的；唯一的；独一无二",ex:"Everyone has a unique personality.",exT:"每个人都有独特的个性。",root:"uni(一)+que→只有一个→唯一",tip:"uni一+que→只有一个→唯一独特"},
+    {w:"utilize",ph:"/ˈjuːtəlaɪz/",pos:"v.",mean:"利用；使用；运用",ex:"We should utilize available resources.",exT:"我们应该利用可用资源。",root:"util(用)+ize→使用→利用",tip:"utility工具+ize→使用工具→利用"},
+    {w:"various",ph:"/ˈveəriəs/",pos:"adj.",mean:"各种各样的；多样的",ex:"There are various ways to learn.",exT:"有各种各样的学习方式。",root:"vari(变化)+ous→有变化的→多样",tip:"vary变化+ious→多种变化→各种各样"},
+    {w:"welfare",ph:"/ˈwelfeər/",pos:"n.",mean:"福利；幸福；社会保障",ex:"The government cares about citizens' welfare.",exT:"政府关心公民的福利。",root:"well(好)+fare(旅行)→过得好→福利",tip:"well好+fare生活→好的生活→福利"},
+  ],
+  cet6: [
+    {w:"abolish",ph:"/əˈbɒlɪʃ/",pos:"v.",mean:"废除；废止（法律、制度等）",ex:"The government decided to abolish the old law.",exT:"政府决定废除旧法律。",root:"ab(离开)+ol(成长)+ish→使停止生长→废除",tip:"a+bolish(波利什)→把它彻底清除掉→废除"},
+    {w:"abstract",ph:"/ˈæbstrækt/",pos:"adj./n.",mean:"抽象的；摘要；提取",ex:"Mathematics deals with abstract concepts.",exT:"数学处理抽象概念。",root:"abs(离开)+tract(拉)→拉离开→提取→抽象",tip:"abs(腹肌)+tract(牵引)→练抽象的腹肌→抽象"},
+    {w:"accommodate",ph:"/əˈkɒmədeɪt/",pos:"v.",mean:"容纳；为…提供住处；适应",ex:"The hotel can accommodate 300 guests.",exT:"该酒店可以容纳300位客人。",root:"ac+com(共同)+mod(方式)+ate→共同找到方式→容纳",tip:"ac+com+mode(模式)+ate→适应各种模式→容纳"},
+    {w:"accumulate",ph:"/əˈkjuːmjəleɪt/",pos:"v.",mean:"积累；积聚",ex:"Dust accumulates quickly if you don't clean.",exT:"如果不打扫，灰尘积累得很快。",root:"ac+cumul(堆积)+ate→堆积→积累",tip:"ac+cumul(堆)+ate→一堆一堆地积→积累"},
+    {w:"acknowledge",ph:"/əkˈnɒlɪdʒ/",pos:"v.",mean:"承认；致谢；确认",ex:"He acknowledged his mistake publicly.",exT:"他公开承认了自己的错误。",root:"ac+knowledge(知识)→知道了→承认",tip:"ac+know(知道)+ledge(知识)→有知识地承认→承认"},
+    {w:"aesthetic",ph:"/iːsˈθetɪk/",pos:"adj./n.",mean:"审美的；美感；美学",ex:"The painting has great aesthetic value.",exT:"这幅画有极高的审美价值。",root:"aesthet(感觉)+ic→感觉美的→审美",tip:"aes(哇)+thet(特)+ic→特别美→审美的"},
+    {w:"alleviate",ph:"/əˈliːvieɪt/",pos:"v.",mean:"减轻；缓和（痛苦、问题）",ex:"This medicine will alleviate the pain.",exT:"这种药会减轻疼痛。",root:"al+levi(轻)+ate→使变轻→减轻",tip:"al+levia(lift提)+ate→提起→减轻"},
+    {w:"ambiguous",ph:"/æmˈbɪɡjuəs/",pos:"adj.",mean:"模糊的；歧义的；不明确的",ex:"His answer was ambiguous and confusing.",exT:"他的回答模棱两可，令人困惑。",root:"ambi(两边)+guous→两边都可以→模糊",tip:"ambi(两边)+guous(走)→两边走→摸不清方向→模糊"},
+    {w:"amplify",ph:"/ˈæmplɪfaɪ/",pos:"v.",mean:"放大；扩大；详述",ex:"The microphone amplifies your voice.",exT:"麦克风放大你的声音。",root:"ampli(大)+fy(使)→使变大→放大",tip:"ample(充足)+fy→使充足→放大扩大"},
+    {w:"anticipate",ph:"/ænˈtɪsɪpeɪt/",pos:"v.",mean:"预期；期望；提前考虑",ex:"We didn't anticipate such a huge crowd.",exT:"我们没有预料到这么大的人群。",root:"anti(预先)+cip(取)+ate→预先取得→预期",tip:"anti(之前)+cipate→在…之前取→预先准备→预期"},
+    {w:"apprehend",ph:"/ˌæprɪˈhend/",pos:"v.",mean:"逮捕；理解；忧虑",ex:"The suspect was apprehended at the border.",exT:"嫌疑人在边境被逮捕。",root:"ap+prehend(抓)→抓住→逮捕",tip:"app(应用)+rehend(再拿)→再次拿回→逮捕"},
+    {w:"arbitrary",ph:"/ˈɑːrbɪtreri/",pos:"adj.",mean:"任意的；专横的；随意的",ex:"The decision seemed completely arbitrary.",exT:"这个决定看起来完全是任意的。",root:"arbitr(仲裁)+ary→仲裁者的判断→任意",tip:"arb(任意)+itrary→任意地→随意"},
+    {w:"articulate",ph:"/ɑːrˈtɪkjuleɪt/",pos:"v./adj.",mean:"清晰表达；发音清晰的",ex:"She articulated her ideas very clearly.",exT:"她非常清晰地表达了她的想法。",root:"articul(关节)+ate→每个关节清晰→表达清晰",tip:"art+iculate→艺术化地说→清晰表达"},
+    {w:"assimilate",ph:"/əˈsɪməleɪt/",pos:"v.",mean:"吸收；同化；融入",ex:"Immigrants gradually assimilate into the culture.",exT:"移民逐渐融入文化。",root:"as+simil(相同)+ate→使相同→同化",tip:"assim(相同)+ilate→使变得相同→同化吸收"},
+    {w:"autonomy",ph:"/ɔːˈtɒnəmi/",pos:"n.",mean:"自治；自主权；自律",ex:"The region was granted autonomy.",exT:"该地区获得了自治权。",root:"auto(自己)+nomy(法律)→自己立法→自治",tip:"auto(自动)+nomy(规律)→自动遵循规律→自主"},
+    {w:"bewildering",ph:"/bɪˈwɪldərɪŋ/",pos:"adj.",mean:"令人困惑的；使人迷茫的",ex:"The maze was utterly bewildering.",exT:"这个迷宫令人完全困惑。",root:"be+wilder(荒野)+ing→在荒野中→迷失→困惑",tip:"be(被)+wilder(荒野)→被带到荒野→困惑"},
+    {w:"bias",ph:"/ˈbaɪəs/",pos:"n./v.",mean:"偏见；偏差；偏向",ex:"Reporters should avoid bias in their writing.",exT:"记者应在写作中避免偏见。",root:"bi(两)+as→两边倾向一边→偏见",tip:"bi(两)+as(如同)→如同两个人却偏向一边→偏见"},
+    {w:"capitalize",ph:"/ˈkæpɪtəlaɪz/",pos:"v.",mean:"利用；资本化；用大写字母写",ex:"We should capitalize on this opportunity.",exT:"我们应该利用这个机会。",root:"capital(资本)+ize→利用资本→利用",tip:"capital(首都/大写)→利用资本→利用"},
+    {w:"catastrophe",ph:"/kəˈtæstrəfi/",pos:"n.",mean:"灾难；大祸；灾难性事件",ex:"The earthquake was a catastrophe.",exT:"地震是一场灾难。",root:"cata(向下)+strophe(转)→向下翻转→灾难",tip:"cat(猫)+astrophe→猫遇到大麻烦→灾难"},
+    {w:"coherent",ph:"/koʊˈhɪrənt/",pos:"adj.",mean:"连贯的；一致的；有条理的",ex:"Please give a coherent explanation.",exT:"请给出一个有条理的解释。",root:"co(共同)+her(粘住)+ent→粘在一起→连贯",tip:"co+here(这里)+nt→都在这里→连贯一致"},
+    {w:"collaborate",ph:"/kəˈlæbəreɪt/",pos:"v.",mean:"合作；协作",ex:"The two companies collaborated on the project.",exT:"两家公司在该项目上进行了合作。",root:"col+labor(劳动)+ate→共同劳动→合作",tip:"co+labor(劳动)→共同劳动→合作"},
+    {w:"competent",ph:"/ˈkɒmpɪtənt/",pos:"adj.",mean:"有能力的；能胜任的",ex:"He is a competent engineer.",exT:"他是一位称职的工程师。",root:"com+pet(寻求)+ent→都在寻求→竞争→胜任",tip:"compet(竞争)+ent→在竞争中胜出→有能力"},
+    {w:"complacent",ph:"/kəmˈpleɪsənt/",pos:"adj.",mean:"自满的；满足现状的",ex:"Don't be complacent about your success.",exT:"不要对自己的成功感到自满。",root:"com+plac(令人愉快)+ent→令自己太愉快→自满",tip:"com+place(地方)+nt→待在舒适的地方→自满"},
+    {w:"comprehensive",ph:"/ˌkɒmprɪˈhensɪv/",pos:"adj.",mean:"全面的；综合的；广泛的",ex:"The book offers a comprehensive guide.",exT:"这本书提供了一个全面的指南。",root:"com+prehend(抓住)+sive→全部抓住→全面",tip:"com(全)+prehensive→全部包含→全面综合"},
+    {w:"compromise",ph:"/ˈkɒmprəmaɪz/",pos:"n./v.",mean:"妥协；折中；危及",ex:"Both sides made a compromise.",exT:"双方都做出了妥协。",root:"com+promise(承诺)→共同承诺→妥协",tip:"com(共同)+promise(承诺)→共同找到承诺→妥协"},
+    {w:"conceive",ph:"/kənˈsiːv/",pos:"v.",mean:"构想；设想；怀孕",ex:"He conceived a brilliant plan.",exT:"他构想出一个绝妙的计划。",root:"con+ceive(拿)→拿到想法→构想",tip:"con(共同)+ceive(接受)→接受共同想法→构想"},
+    {w:"confiscate",ph:"/ˈkɒnfɪskeɪt/",pos:"v.",mean:"没收；充公",ex:"The customs officer confiscated the goods.",exT:"海关官员没收了货物。",root:"con+fisc(国库)+ate→收入国库→没收",tip:"con+fis(鱼)+cate→把鱼收走→没收"},
+    {w:"conscience",ph:"/ˈkɒnʃəns/",pos:"n.",mean:"良心；道德心",ex:"His conscience wouldn't let him lie.",exT:"他的良心不允许他撒谎。",root:"con+science(知识)→内心知识→良心",tip:"con+science(科学)→科学的内心→良心"},
+    {w:"consensus",ph:"/kənˈsensəs/",pos:"n.",mean:"共识；一致意见",ex:"They reached a consensus after hours of debate.",exT:"经过数小时的辩论，他们达成了共识。",root:"con+sensus(感觉)→共同感觉→共识",tip:"con(共同)+sens(感觉)+us→大家的共同感受→共识"},
+    {w:"contradiction",ph:"/ˌkɒntrəˈdɪkʃən/",pos:"n.",mean:"矛盾；对立；否定",ex:"There is a contradiction in his statement.",exT:"他的陈述中存在矛盾。",root:"contra(相反)+dict(说)+ion→相反的说法→矛盾",tip:"contra(相反)+dict(说)→说相反的话→矛盾"},
+    {w:"controversial",ph:"/ˌkɒntrəˈvɜːrʃəl/",pos:"adj.",mean:"有争议的；引起争论的",ex:"The new policy is highly controversial.",exT:"这项新政策极具争议。",root:"contro(相反)+vers(转)+ial→相反地转→争议",tip:"contro(反对)+versial→被很多人反对→有争议"},
+    {w:"conviction",ph:"/kənˈvɪkʃən/",pos:"n.",mean:"信念；定罪；确信",ex:"She spoke with deep conviction.",exT:"她充满信念地说话。",root:"con+vict(证明)+ion→被证明有罪→定罪/信念",tip:"con+vict(胜利)+ion→胜利的信念→信念"},
+    {w:"correlate",ph:"/ˈkɒrəleɪt/",pos:"v.",mean:"使相关；相互关联",ex:"Diet and health are closely correlated.",exT:"饮食和健康密切相关。",root:"cor+relate(关联)→共同关联→相互关联",tip:"cor(共同)+relate(关联)→共同关联→相关"},
+    {w:"criteria",ph:"/kraɪˈtɪəriə/",pos:"n.",mean:"标准；准则（criterion的复数）",ex:"What are the criteria for success?",exT:"成功的标准是什么？",root:"crit(判断)+eria→判断依据→标准",tip:"crit(批评)+eria→批评的依据→标准"},
+    {w:"cumulative",ph:"/ˈkjuːmjələtɪv/",pos:"adj.",mean:"积累的；累积的",ex:"The cumulative effect of stress is harmful.",exT:"压力的累积效应是有害的。",root:"cumul(堆积)+ative→积累的",tip:"cumul(堆积)+ative→堆积起来的→累积的"},
+    {w:"deduce",ph:"/dɪˈdjuːs/",pos:"v.",mean:"推断；演绎；推论",ex:"From the evidence, we can deduce the truth.",exT:"从证据中，我们可以推断出真相。",root:"de+duce(引导)→引导出来→推断",tip:"de+duce(duck鸭)→从鸭叫声推断→推断"},
+    {w:"deficiency",ph:"/dɪˈfɪʃənsi/",pos:"n.",mean:"缺乏；不足；缺陷",ex:"Vitamin deficiency can cause health problems.",exT:"维生素缺乏会导致健康问题。",root:"de+fici(做)+ency→做得不够→不足",tip:"defici(不足)+ency→不足的状态→缺乏"},
+    {w:"delegate",ph:"/ˈdelɪɡeɪt/",pos:"v./n.",mean:"委派；代表；代表团成员",ex:"The manager delegates tasks to her team.",exT:"经理把任务委派给她的团队。",root:"de+legate(法律授权)→向下授权→委派",tip:"dele(删除)+gate(门)→把门的责任转移→委派"},
+    {w:"demography",ph:"/dɪˈmɒɡrəfi/",pos:"n.",mean:"人口统计学；人口结构",ex:"Demography studies population changes.",exT:"人口统计学研究人口变化。",root:"demo(人民)+graphy(写)→关于人民的书写→人口学",tip:"demo(人口)+graphy(写)→记录人口→人口学"},
+    {w:"deplete",ph:"/dɪˈpliːt/",pos:"v.",mean:"耗尽；大量减少",ex:"Overuse depletes natural resources.",exT:"过度使用耗尽自然资源。",root:"de+plet(满)+e→使不满→耗尽",tip:"de(向下)+plete(满)→使满变空→耗尽"},
+    {w:"deprive",ph:"/dɪˈpraɪv/",pos:"v.",mean:"剥夺；使失去",ex:"They were deprived of their basic rights.",exT:"他们被剥夺了基本权利。",root:"de+priv(私有)+e→去掉私有→剥夺",tip:"de(去除)+prive(私有)→去除私有权→剥夺"},
+     {w:"abandon",ph:"/əˈbændən/",pos:"v.",mean:"放弃；遗弃",ex:"He abandoned his plan at the last minute.",exT:"他在最后一刻放弃了计划。",root:"a+bandon(控制)→失去控制→放弃",tip:"a个ban禁令don唐→唐某被禁→放弃"},
+    {w:"ability",ph:"/əˈbɪləti/",pos:"n.",mean:"能力；才能",ex:"She has the ability to learn quickly.",exT:"她有快速学习的能力。",root:"able(能)+ity→能力",tip:"able(能干的)+ity→能干的状态→能力"},
+    {w:"absence",ph:"/ˈæbsəns/",pos:"n.",mean:"缺席；不在；缺乏",ex:"His absence was noticed by everyone.",exT:"他的缺席被所有人注意到了。",root:"ab(离开)+sence→离开的状态→缺席",tip:"absent(缺席的)+ce→缺席"},
+    {w:"absorb",ph:"/əbˈzɔːrb/",pos:"v.",mean:"吸收；吸引；使专注",ex:"Plants absorb sunlight to make food.",exT:"植物吸收阳光来制造食物。",root:"ab+sorb(吸)→吸收",tip:"ab(加强)+sorb(吸)→大力吸收"},
+    {w:"abstract",ph:"/ˈæbstrækt/",pos:"adj./n.",mean:"抽象的；摘要",ex:"Art can be very abstract.",exT:"艺术可以非常抽象。",root:"abs(离)+tract(拉)→拉离具体→抽象",tip:"abs腹肌+tract牵引→抽象练习"},
+    {w:"academic",ph:"/ˌækəˈdemɪk/",pos:"adj.",mean:"学术的；学业的",ex:"She has excellent academic performance.",exT:"她的学业成绩优秀。",root:"academ(学院)+ic",tip:"Academy奥斯卡学院→学术的"},
+    {w:"accelerate",ph:"/əkˈseləreɪt/",pos:"v.",mean:"加速；促进",ex:"The car accelerated on the highway.",exT:"汽车在高速公路上加速。",root:"ac+celer(快)+ate→加快",tip:"excel(超越)+rate→超越速率→加速"},
+    {w:"access",ph:"/ˈækses/",pos:"n./v.",mean:"通道；访问；获取",ex:"Do you have access to the internet?",exT:"你能上网吗？",root:"ac+cess(走)→走过去→通道",tip:"ac(去)+cess(走)→走过去获取→访问"},
+    {w:"accomplish",ph:"/əˈkʌmplɪʃ/",pos:"v.",mean:"完成；实现",ex:"She accomplished her goals.",exT:"她实现了目标。",root:"ac+com+plish(填满)→达成",tip:"a+compass罗盘→用罗盘导航完成"},
+    {w:"accurate",ph:"/ˈækjərət/",pos:"adj.",mean:"准确的；精确的",ex:"The data must be accurate.",exT:"数据必须准确。",root:"ac+cur(care)+ate→细心→精确",tip:"acc+u+rate打分→精准打分→准确"},
+    {w:"achieve",ph:"/əˈtʃiːv/",pos:"v.",mean:"实现；完成；达到",ex:"Hard work helps you achieve success.",exT:"努力帮助你获得成功。",root:"a+chieve(头)→实现头等大事",tip:"a个成就→一个成就"},
+    {w:"acquire",ph:"/əˈkwaɪər/",pos:"v.",mean:"获得；习得",ex:"He acquired a new skill.",exT:"他习得了一项新技能。",root:"ac+quire(寻求)→主动寻求→获得",tip:"ac+quire询问→问到手→获得"},
+    {w:"adapt",ph:"/əˈdæpt/",pos:"v.",mean:"适应；改编",ex:"We must adapt to the new environment.",exT:"我们必须适应新环境。",root:"ad+apt(合适)→使合适→适应",tip:"ad(向)+apt(适合)→向适合靠近→适应"},
+    {w:"adequate",ph:"/ˈædɪkwət/",pos:"adj.",mean:"足够的；适当的",ex:"The salary is adequate for daily needs.",exT:"薪水足以满足日常需求。",root:"ad+equ(相等)+ate→达到等量→足够",tip:"ad广告+equate等于→广告说够用→足够"},
+    {w:"adjust",ph:"/əˈdʒʌst/",pos:"v.",mean:"调整；适应",ex:"Please adjust the volume.",exT:"请调整音量。",root:"ad+just(正好)→调到正好→调整",tip:"ad(向)+just(公正)→调到公正→调整"},
+    {w:"admire",ph:"/ədˈmaɪər/",pos:"v.",mean:"钦佩；赞美；欣赏",ex:"I admire her courage.",exT:"我钦佩她的勇气。",root:"ad+mire(看)→向…看→钦佩",tip:"ad广告+mire泥沼→沉迷其中→钦佩"},
+    {w:"adopt",ph:"/əˈdɒpt/",pos:"v.",mean:"采用；收养；通过",ex:"They adopted a new strategy.",exT:"他们采用了新策略。",root:"ad+opt(选择)→选择→采用",tip:"ad(向)+opt(选)→选择→采用"},
+    {w:"advance",ph:"/ədˈvɑːns/",pos:"v./n.",mean:"前进；提前；进步",ex:"Technology has advanced rapidly.",exT:"技术迅速进步。",root:"ad+vance(前)→向前→前进",tip:"ad(向前)+vance(前进)→前进"},
+    {w:"advantage",ph:"/ədˈvɑːntɪdʒ/",pos:"n.",mean:"优势；好处",ex:"Being tall is an advantage in basketball.",exT:"在篮球中身高是优势。",root:"advance(前)+age→前进的优势",tip:"ad+vantage→领先的利益→优势"},
+    {w:"advertise",ph:"/ˈædvətaɪz/",pos:"v.",mean:"做广告；宣传",ex:"They advertise on social media.",exT:"他们在社交媒体做广告。",root:"ad+vert(转)+ise→吸引注意→广告",tip:"advert广告+ise→做广告"},
+    {w:"affair",ph:"/əˈfeər/",pos:"n.",mean:"事情；事务；事件",ex:"This is a private affair.",exT:"这是私事。",root:"af+fair(集市)→集市里的事→事务",tip:"a+fair公平→公平处理事务"},
+    {w:"afford",ph:"/əˈfɔːrd/",pos:"v.",mean:"负担得起；提供",ex:"I can't afford a new car.",exT:"我买不起新车。",root:"af+ford(提供)→提供得起→负担",tip:"af+ford福特车→买得起福特→负担得起"},
+    {w:"aggressive",ph:"/əˈɡresɪv/",pos:"adj.",mean:"好斗的；积极进取的",ex:"He is an aggressive businessman.",exT:"他是积极进取的商人。",root:"ag+gress(走)+ive→向前走→进攻",tip:"aggress进攻+ive→好斗的"},
+    {w:"agriculture",ph:"/ˈæɡrɪkʌltʃər/",pos:"n.",mean:"农业；农学",ex:"Agriculture is vital for food production.",exT:"农业对粮食生产至关重要。",root:"agri(田地)+culture(培育)→农业",tip:"agri农+culture文化→农业文化"},
+    {w:"alert",ph:"/əˈlɜːrt/",pos:"adj./v.",mean:"警觉的；警告",ex:"Stay alert when driving at night.",exT:"夜间开车要保持警觉。",root:"al+ert(竖立)→竖立耳朵→警觉",tip:"alert→all ears竖耳→警觉"},
+    {w:"alternative",ph:"/ɔːlˈtɜːrnətɪv/",pos:"n./adj.",mean:"替代方案；可选择的",ex:"Is there an alternative solution?",exT:"有替代方案吗？",root:"alter(其他)+native→另外的→替代",tip:"alter改变+native本土→改变本土→替代"},
+    {w:"ambition",ph:"/æmˈbɪʃən/",pos:"n.",mean:"雄心；野心；抱负",ex:"He has a great ambition to become a doctor.",exT:"他有成为医生的远大抱负。",root:"ambi(两边)+tion→四处奔走→雄心",tip:"ambi+ition→我有追求→雄心"},
+    {w:"analyze",ph:"/ˈænəlaɪz/",pos:"v.",mean:"分析；研究",ex:"We need to analyze the data carefully.",exT:"我们需要仔细分析数据。",root:"ana(向上)+lyze(松开)→分开来→分析",tip:"ana阿那+lyze利器→用利器剖析→分析"},
+    {w:"annual",ph:"/ˈænjuəl/",pos:"adj.",mean:"每年的；年度的",ex:"The annual report was published.",exT:"年度报告已发布。",root:"annu(年)+al→每年的",tip:"ann年+ual→年年如此→每年的"},
+    {w:"anxiety",ph:"/æŋˈzaɪəti/",pos:"n.",mean:"焦虑；忧虑；渴望",ex:"Exam anxiety affects many students.",exT:"考试焦虑影响很多学生。",root:"anxi(紧张)+ety→焦虑",tip:"anxious焦虑的+ty→焦虑状态"},
+    {w:"apparent",ph:"/əˈpærənt/",pos:"adj.",mean:"明显的；表面上的",ex:"It was apparent that he was lying.",exT:"很明显他在撒谎。",root:"ap+par(出现)+ent→出现→明显",tip:"appear出现+ant→出现了→明显"},
+    {w:"appreciate",ph:"/əˈpriːʃieɪt/",pos:"v.",mean:"欣赏；感激；理解",ex:"I really appreciate your help.",exT:"我真的很感激你的帮助。",root:"ap+preci(价值)+ate→认识价值→欣赏",tip:"apple苹果+reci+ate→苹果公司的感激"},
+    {w:"appropriate",ph:"/əˈproʊpriət/",pos:"adj.",mean:"适当的；合适的",ex:"Wear appropriate clothes to the interview.",exT:"穿着得体的衣服去面试。",root:"ap+propr(自己)+iate→自己合适的",tip:"app合适+ro+priate→合适的app→适当"},
+    {w:"approve",ph:"/əˈpruːv/",pos:"v.",mean:"批准；赞成；认可",ex:"The manager approved the plan.",exT:"经理批准了计划。",root:"ap+prove(证明)→证明可行→批准",tip:"ap(加强)+prove证明→证明可以→批准"},
+    {w:"arrange",ph:"/əˈreɪndʒ/",pos:"v.",mean:"安排；整理；布置",ex:"Please arrange a meeting for tomorrow.",exT:"请安排明天的会议。",root:"ar+range(排列)→排列好→安排",tip:"a+range范围→在范围内排好→安排"},
+    {w:"artificial",ph:"/ˌɑːrtɪˈfɪʃəl/",pos:"adj.",mean:"人工的；人造的；虚假的",ex:"Artificial intelligence is changing the world.",exT:"人工智能正在改变世界。",root:"artifi(技艺)+cial→人工技艺→人造",tip:"art艺术+ificial→人工艺术→人造的"},
+    {w:"aspect",ph:"/ˈæspekt/",pos:"n.",mean:"方面；角度；外观",ex:"Consider every aspect of the problem.",exT:"考虑问题的每个方面。",root:"a+spect(看)→向…看→角度→方面",tip:"as如同+pect看→看的角度→方面"},
+    {w:"assess",ph:"/əˈses/",pos:"v.",mean:"评估；评定；征税",ex:"Teachers assess students regularly.",exT:"老师定期评估学生。",root:"as+sess(坐)→坐下来评判→评估",tip:"as+sess(会议)→开会评定→评估"},
+    {w:"assign",ph:"/əˈsaɪn/",pos:"v.",mean:"分配；指派；布置",ex:"The teacher assigned homework.",exT:"老师布置了作业。",root:"as+sign(标志)→标志分配→指派",tip:"as(向)+sign(签名)→签名分配→指派"},
+    {w:"associate",ph:"/əˈsoʊsieɪt/",pos:"v./n.",mean:"关联；联系；同事",ex:"I associate rainy days with tea.",exT:"我把雨天和喝茶联系起来。",root:"as+soci(社会)+ate→社会联系→关联",tip:"asso阿苏+ciate→与阿苏建立联系"},
+    {w:"assume",ph:"/əˈsuːm/",pos:"v.",mean:"假设；承担；呈现",ex:"Don't assume the worst.",exT:"不要往最坏处想。",root:"as+sume(取)→取以为真→假设",tip:"as(如同)+sume(拿)→拿来当真→假设"},
+    {w:"atmosphere",ph:"/ˈætməsfɪər/",pos:"n.",mean:"大气层；气氛；环境",ex:"The restaurant has a cozy atmosphere.",exT:"餐厅有温馨的气氛。",root:"atmo(气)+sphere(球)→大气层",tip:"atmos气+phere球体→气体圈→大气/气氛"},
+    {w:"attach",ph:"/əˈtætʃ/",pos:"v.",mean:"附上；依附；连接",ex:"Please attach your resume to the email.",exT:"请将简历附在邮件中。",root:"at+tach(接触)→接触上→附上",tip:"a+tatch钉子→用钉子钉上→附上"},
+    {w:"attempt",ph:"/əˈtempt/",pos:"v./n.",mean:"尝试；企图",ex:"Don't give up on your first attempt.",exT:"不要在第一次尝试时放弃。",root:"at+tempt(诱惑)→被诱惑而尝试",tip:"at+tempt模板→按模板尝试"},
+    {w:"attitude",ph:"/ˈætɪtuːd/",pos:"n.",mean:"态度；姿态；立场",ex:"A positive attitude leads to success.",exT:"积极的态度导向成功。",root:"attitu(姿势)+de→态度姿势",tip:"attitude→你的态度就是你的高度"},
+    {w:"attract",ph:"/əˈtrækt/",pos:"v.",mean:"吸引；引起",ex:"The exhibition attracted thousands of visitors.",exT:"展览吸引了数千名访客。",root:"at+tract(拉)→拉过来→吸引",tip:"at(向)+tract(拉)→拉向自己→吸引"},
+    {w:"authority",ph:"/ɔːˈθɒrəti/",pos:"n.",mean:"权威；权力；当局",ex:"The police have the authority to arrest.",exT:"警察有权逮捕。",root:"author(作者)+ity→作者权威→权威",tip:"author作者+ity→作者的权威"},
+    {w:"automatic",ph:"/ˌɔːtəˈmætɪk/",pos:"adj.",mean:"自动的；机械的",ex:"The door is automatic.",exT:"这扇门是自动的。",root:"auto(自己)+mat(机器)+ic→自动",tip:"auto自动+matic→自动机械"},
+    {w:"available",ph:"/əˈveɪləbəl/",pos:"adj.",mean:"可用的；可获得的；有空的",ex:"Is the room available tomorrow?",exT:"明天这个房间有空吗？",root:"avail(有用)+able→能用的→可用",tip:"avail有用+able能→能用的→可用"},
+    {w:"average",ph:"/ˈævərɪdʒ/",pos:"adj./n.",mean:"平均的；普通的；平均数",ex:"The average score was 75.",exT:"平均分是75分。",root:"avera+ge→平均划齐",tip:"ave大街+rage愤怒→普通愤怒→平均"},
+    {w:"aware",ph:"/əˈweər/",pos:"adj.",mean:"意识到的；知道的",ex:"Are you aware of the risks?",exT:"你意识到风险了吗？",root:"a+ware(注意)→注意到→意识到",tip:"a+ware警觉→保持警觉→意识到"},
+    {w:"barrier",ph:"/ˈbæriər/",pos:"n.",mean:"障碍；屏障；壁垒",ex:"Language is a barrier to communication.",exT:"语言是沟通的障碍。",root:"bar(栏)+rier→栏杆→障碍",tip:"bar酒吧+rier→酒吧隔断→障碍"},
+    {w:"behave",ph:"/bɪˈheɪv/",pos:"v.",mean:"行为；举止；表现",ex:"Please behave yourself at the party.",exT:"在派对上请注意举止。",root:"be+have(有)→持有某种行为→行为",tip:"be是+have有→有某种举止→行为"},
+    {w:"benefit",ph:"/ˈbenɪfɪt/",pos:"n./v.",mean:"好处；利益；有益于",ex:"Exercise has many health benefits.",exT:"锻炼对健康有很多好处。",root:"bene(好)+fit(做)→做好事→好处",tip:"bene善+fit合适→善合适→好处"},
+    {w:"blame",ph:"/bleɪm/",pos:"v./n.",mean:"责备；责怪；过错",ex:"Don't blame others for your mistakes.",exT:"不要因自己的错误责怪别人。",root:"blam→blasphem(亵渎)→责备",tip:"blame→b+lame跛脚→责怪跛子"},
+    {w:"budget",ph:"/ˈbʌdʒɪt/",pos:"n./v.",mean:"预算；预算的",ex:"We need to stick to our budget.",exT:"我们需要坚守预算。",root:"budge(小皮包)+t→装钱的小包→预算",tip:"bud花蕾+get→精打细算→预算"},
+    {w:"capable",ph:"/ˈkeɪpəbəl/",pos:"adj.",mean:"有能力的；能干的",ex:"She is capable of solving complex problems.",exT:"她有能力解决复杂问题。",root:"cap(取)+able→能拿到→有能力",tip:"cap帽子+able→戴帽有能力→有能力的"},
+    {w:"career",ph:"/kəˈrɪər/",pos:"n.",mean:"职业；事业；生涯",ex:"She has a successful career in medicine.",exT:"她在医学领域有成功的职业生涯。",root:"carr(车)+eer→驾车前进→职业道路",tip:"car汽车+eer→开车走职业道路"},
+    {w:"casual",ph:"/ˈkæʒuəl/",pos:"adj.",mean:"随意的；非正式的；偶然的",ex:"It's a casual dress code.",exT:"着装是休闲风格。",root:"cas(偶然)+ual→偶然的→随意",tip:"case情况+ual→随案情→随意"},
+    {w:"category",ph:"/ˈkætəɡɔːri/",pos:"n.",mean:"类别；类型；范畴",ex:"Books are divided into different categories.",exT:"书被分为不同类别。",root:"cate(向下)+gory(集合)→分类集合",tip:"cate(切)+gory→切分→类别"},
+    {w:"cause",ph:"/kɔːz/",pos:"n./v.",mean:"原因；事业；导致",ex:"Pollution causes many diseases.",exT:"污染导致许多疾病。",root:"caus(理由)+e→理由→原因",tip:"cause→因果关系的因"},
+    {w:"challenge",ph:"/ˈtʃælɪndʒ/",pos:"n./v.",mean:"挑战；质疑",ex:"Learning a new language is a challenge.",exT:"学习一门新语言是挑战。",root:"chall+enge引擎→发动引擎→挑战",tip:"challenge→全力以赴才能完成"},
+    {w:"circumstance",ph:"/ˈsɜːrkəmstæns/",pos:"n.",mean:"情况；环境；境况",ex:"Under these circumstances, we must act.",exT:"在这些情况下我们必须行动。",root:"circum(周围)+stance(站立)→环境",tip:"circum圆周+stance立场→周围立场→情况"},
+    {w:"cite",ph:"/saɪt/",pos:"v.",mean:"引用；列举；传唤",ex:"Please cite your sources.",exT:"请引用你的资料来源。",root:"cit(唤起)+e→唤起→引用",tip:"cite→引用文献"},
+    {w:"citizen",ph:"/ˈsɪtɪzən/",pos:"n.",mean:"公民；市民；居民",ex:"Every citizen has rights and duties.",exT:"每个公民都有权利和义务。",root:"cit(城市)+izen→城市中人→市民",tip:"city城市+zen禅→城市禅者→公民"},
+    {w:"civilization",ph:"/ˌsɪvələˈzeɪʃən/",pos:"n.",mean:"文明；文化；文明社会",ex:"Ancient civilizations built great structures.",exT:"古代文明建造了伟大的建筑。",root:"civil(公民)+ization→公民化→文明",tip:"civil文明+ization→文明化"},
+    {w:"claim",ph:"/kleɪm/",pos:"v./n.",mean:"声称；主张；要求",ex:"He claimed to be innocent.",exT:"他声称自己是无辜的。",root:"clam(呼喊)+→大声说→声称",tip:"claim→大声宣称"},
+    {w:"colleague",ph:"/ˈkɒliːɡ/",pos:"n.",mean:"同事；同僚",ex:"My colleagues are very helpful.",exT:"我的同事们非常乐于助人。",root:"col(共)+league(联盟)→同事",tip:"col合作+league联盟→工作联盟→同事"},
+    {w:"commercial",ph:"/kəˈmɜːrʃəl/",pos:"adj./n.",mean:"商业的；商业广告",ex:"The commercial district is very busy.",exT:"商业区非常繁忙。",root:"commer(商业)+cial→商业的",tip:"com+mercial市场→商场里的→商业的"},
+    {w:"commit",ph:"/kəˈmɪt/",pos:"v.",mean:"承诺；犯（罪）；投入",ex:"He committed himself to the project.",exT:"他全身心投入项目。",root:"com+mit(送)→送出去→承诺",tip:"com全部+mit送→全部送出→承诺/投入"},
+    {w:"communicate",ph:"/kəˈmjuːnɪkeɪt/",pos:"v.",mean:"交流；沟通；传达",ex:"It's important to communicate clearly.",exT:"清晰沟通非常重要。",root:"commun(共同)+icate→共同分享→交流",tip:"commun共同+icate→共同行动→交流"},
+    {w:"community",ph:"/kəˈmjuːnəti/",pos:"n.",mean:"社区；共同体；社会",ex:"We should serve the community.",exT:"我们应该服务社区。",root:"commun(共同)+ity→共同体→社区",tip:"commun共同+ity→共同生活→社区"},
+    {w:"compare",ph:"/kəmˈpeər/",pos:"v.",mean:"比较；对比",ex:"Compare these two products before buying.",exT:"购买前比较这两个产品。",root:"com+pare(相等)→对等比较→比较",tip:"com一起+pare相等→放在一起比→比较"},
+    {w:"compete",ph:"/kəmˈpiːt/",pos:"v.",mean:"竞争；参加比赛",ex:"Many companies compete for customers.",exT:"许多公司为顾客竞争。",root:"com+pete(寻求)→共同寻求→竞争",tip:"com一起+pete寻求→一起争→竞争"},
+    {w:"complex",ph:"/ˈkɒmpleks/",pos:"adj./n.",mean:"复杂的；综合体",ex:"The problem is very complex.",exT:"这个问题非常复杂。",root:"com+plex(编织)→编织在一起→复杂",tip:"com全部+plex折叠→层层叠叠→复杂"},
+    {w:"concentrate",ph:"/ˈkɒnsəntreɪt/",pos:"v.",mean:"集中；专注；浓缩",ex:"Please concentrate on your work.",exT:"请专注于你的工作。",root:"con+centr(中心)+ate→向中心→集中",tip:"con全部+center中心+ate→向中心聚集→集中"},
+    {w:"concept",ph:"/ˈkɒnsept/",pos:"n.",mean:"概念；观念；想法",ex:"The concept of freedom is universal.",exT:"自由的概念是普世的。",root:"con+cept(取)→取出来的想法→概念",tip:"con共同+cept取→共同取得的理解→概念"},
+    {w:"concern",ph:"/kənˈsɜːrn/",pos:"v./n.",mean:"关心；涉及；担忧",ex:"I'm concerned about your health.",exT:"我担心你的健康。",root:"con+cern(筛选)→筛选关注→关心",tip:"con全+cern关心→全心关心→担忧"},
+    {w:"condition",ph:"/kənˈdɪʃən/",pos:"n.",mean:"条件；状况；状态",ex:"The car is in good condition.",exT:"这辆车状况良好。",root:"con+dit(给)+ion→给出条件→条件",tip:"con共同+dition设定→共同设定→条件"},
+    {w:"confirm",ph:"/kənˈfɜːrm/",pos:"v.",mean:"确认；证实；批准",ex:"Please confirm your reservation.",exT:"请确认您的预订。",root:"con+firm(坚固)→使坚固→确认",tip:"con加强+firm坚定→坚定确认"},
+    {w:"conflict",ph:"/ˈkɒnflɪkt/",pos:"n./v.",mean:"冲突；矛盾；抵触",ex:"There is a conflict between the two parties.",exT:"两党之间存在冲突。",root:"con+flict(打击)→相互打击→冲突",tip:"con共同+flict打→互打→冲突"},
+    {w:"conscious",ph:"/ˈkɒnʃəs/",pos:"adj.",mean:"有意识的；自觉的",ex:"She was conscious of being watched.",exT:"她意识到有人在看她。",root:"con+sci(知道)+ous→知道的→有意识",tip:"con+science科学→科学地意识到→有意识"},
+    {w:"consequence",ph:"/ˈkɒnsɪkwəns/",pos:"n.",mean:"结果；后果；重要性",ex:"Think about the consequences of your actions.",exT:"考虑你行为的后果。",root:"con+sequ(跟随)+ence→跟随而来→结果",tip:"con+sequence序列→接下来的序列→后果"},
+    {w:"considerable",ph:"/kənˈsɪdərəbəl/",pos:"adj.",mean:"相当大的；值得考虑的",ex:"There is a considerable amount of work.",exT:"有相当多的工作。",root:"consider(考虑)+able→值得考虑→相当大",tip:"consider考虑+able→值得考虑的→相当大"},
+    {w:"consistent",ph:"/kənˈsɪstənt/",pos:"adj.",mean:"一致的；始终如一的",ex:"Be consistent in your efforts.",exT:"在努力上要始终如一。",root:"con+sist(站)+ent→一直站着→一致",tip:"con共同+sist站→站在一起→一致"},
+    {w:"construct",ph:"/kənˈstrʌkt/",pos:"v.",mean:"建造；构建；创立",ex:"They constructed a new bridge.",exT:"他们建造了一座新桥。",root:"con+struct(建造)→建造",tip:"con+struct结构→建造结构→构建"},
+    {w:"consume",ph:"/kənˈsjuːm/",pos:"v.",mean:"消耗；消费；吃喝",ex:"Cars consume a lot of fuel.",exT:"汽车消耗大量燃料。",root:"con+sume(取)→全部取走→消耗",tip:"con全部+sume拿→全部拿走→消耗"},
+    {w:"contribute",ph:"/kənˈtrɪbjuːt/",pos:"v.",mean:"贡献；捐助；投稿",ex:"Everyone should contribute to society.",exT:"每个人都应该为社会做贡献。",root:"con+tribut(给)+e→共同给予→贡献",tip:"con+tribute致敬→致敬贡献"},
+    {w:"controversial",ph:"/ˌkɒntrəˈvɜːrʃəl/",pos:"adj.",mean:"有争议的；引起争论的",ex:"The new policy is highly controversial.",exT:"这项新政策极具争议。",root:"contro(相反)+vers(转)+ial→争议",tip:"contra反对+versial→被很多人反对→争议"},
+    {w:"convenient",ph:"/kənˈviːniənt/",pos:"adj.",mean:"方便的；便利的",ex:"The location is very convenient.",exT:"这个位置非常方便。",root:"con+ven(来)+ient→来得方便→便利",tip:"con+venue(场地)→场地好找→方便"},
+    {w:"cooperate",ph:"/koʊˈɒpəreɪt/",pos:"v.",mean:"合作；配合",ex:"We need to cooperate to solve this.",exT:"我们需要合作解决这个问题。",root:"co+operate(操作)→共同操作→合作",tip:"co共同+operate操作→共同操作→合作"},
+    {w:"creative",ph:"/kriˈeɪtɪv/",pos:"adj.",mean:"创造性的；有创意的",ex:"She is a very creative designer.",exT:"她是一位非常有创意的设计师。",root:"creat(创造)+ive→创造性的",tip:"create创造+ive→有创造力的"},
+    {w:"crisis",ph:"/ˈkraɪsɪs/",pos:"n.",mean:"危机；危险时刻",ex:"The company is facing a financial crisis.",exT:"公司正面临财务危机。",root:"cris(分)+is→分开→关键判断→危机",tip:"cry哭+sis→哭泣的时刻→危机"},
+    {w:"critical",ph:"/ˈkrɪtɪkəl/",pos:"adj.",mean:"批评的；关键的；严重的",ex:"This is a critical moment.",exT:"这是关键时刻。",root:"crit(判断)+ical→判断的→批评/关键",tip:"critic批评家+al→批评的/关键的"},
+    {w:"culture",ph:"/ˈkʌltʃər/",pos:"n.",mean:"文化；文明；培养",ex:"Every country has its own culture.",exT:"每个国家都有自己的文化。",root:"cult(培育)+ure→培育→文化",tip:"cult崇拜+ure→崇拜的产物→文化"},
+    {w:"curious",ph:"/ˈkjʊəriəs/",pos:"adj.",mean:"好奇的；奇怪的",ex:"Children are naturally curious.",exT:"孩子天生好奇。",root:"cur(关心)+ious→过于关心→好奇",tip:"cure治疗+ious→想治好好奇心→好奇的"},
+    {w:"current",ph:"/ˈkɜːrənt/",pos:"adj./n.",mean:"当前的；电流；水流",ex:"What is the current situation?",exT:"当前情况如何？",root:"curr(跑)+ent→流动的→当前/水流",tip:"curr流动+ent→流动的→当前的"},
+    {w:"damage",ph:"/ˈdæmɪdʒ/",pos:"n./v.",mean:"损害；损坏；赔偿金",ex:"The storm caused serious damage.",exT:"风暴造成了严重损害。",root:"dam(损)+age→损坏状态→损害",tip:"damn该死+age→该死的损坏→损害"},
+    {w:"declare",ph:"/dɪˈkleər/",pos:"v.",mean:"声明；宣布；申报",ex:"He declared his love for her.",exT:"他向她表白了爱意。",root:"de+clare(清楚)→清楚地说→声明",tip:"de加强+clare清楚→清楚宣布→声明"},
+    {w:"decline",ph:"/dɪˈklaɪn/",pos:"v./n.",mean:"下降；拒绝；衰退",ex:"Sales declined last month.",exT:"上个月销售额下降了。",root:"de(向下)+cline(斜)→向下斜→下降",tip:"de向下+cline倾斜→向下倾→下降"},
+    {w:"define",ph:"/dɪˈfaɪn/",pos:"v.",mean:"定义；界定；规定",ex:"Please define the problem first.",exT:"请先定义问题。",root:"de+fine(界限)→划定界限→定义",tip:"de+fine精细→精细划定→定义"},
+    {w:"demonstrate",ph:"/ˈdemənstreɪt/",pos:"v.",mean:"证明；示范；示威",ex:"Please demonstrate how to use this.",exT:"请演示如何使用这个。",root:"de+monstr(显示)+ate→显示出来→证明",tip:"demon展示+strate策略→展示策略→示范"},
+    {w:"deny",ph:"/dɪˈnaɪ/",pos:"v.",mean:"否认；拒绝；拒绝给予",ex:"He denied stealing the money.",exT:"他否认偷了钱。",root:"de+ny(不)→不承认→否认",tip:"de+ny(拒绝)→拒绝→否认"},
+    {w:"depend",ph:"/dɪˈpend/",pos:"v.",mean:"依靠；依赖；取决于",ex:"Success depends on hard work.",exT:"成功取决于努力工作。",root:"de+pend(挂)→挂在…上→依靠",tip:"de+pend悬挂→悬挂在→依赖"},
+    {w:"describe",ph:"/dɪˈskraɪb/",pos:"v.",mean:"描述；描写；形容",ex:"Can you describe what happened?",exT:"你能描述发生了什么吗？",root:"de+scribe(写)→写下来→描述",tip:"de+scribe写→写下描述→描述"},
+    {w:"determine",ph:"/dɪˈtɜːrmɪn/",pos:"v.",mean:"决定；确定；测定",ex:"Your attitude determines your success.",exT:"你的态度决定你的成功。",root:"de+termin(终止)+e→终止界限→决定",tip:"de+termine终点→到达终点→决定"},
+    {w:"develop",ph:"/dɪˈveləp/",pos:"v.",mean:"发展；开发；冲洗",ex:"China has developed rapidly.",exT:"中国发展迅速。",root:"de+velop(包裹)→打开包裹→发展",tip:"de打开+velop包裹→打开包裹→发展"},
+    {w:"difference",ph:"/ˈdɪfrəns/",pos:"n.",mean:"差异；不同；分歧",ex:"What's the difference between them?",exT:"它们有什么区别？",root:"differ(不同)+ence→不同之处→差异",tip:"differ不同+ence→不同的程度→差异"},
+    {w:"distinguish",ph:"/dɪˈstɪŋɡwɪʃ/",pos:"v.",mean:"区别；辨别；使杰出",ex:"Can you distinguish the twins?",exT:"你能区分这对双胞胎吗？",root:"dis+stingu(刺)+ish→刺出不同→区别",tip:"dis区分+tinguish→区分开来→辨别"},
+    {w:"distribute",ph:"/dɪˈstrɪbjuːt/",pos:"v.",mean:"分配；分发；分布",ex:"Food was distributed to the poor.",exT:"食物被分发给穷人。",root:"dis+tribut(给)+e→分别给予→分配",tip:"dis分开+tribute贡献→分别贡献→分发"},
+    {w:"diverse",ph:"/daɪˈvɜːrs/",pos:"adj.",mean:"多样的；不同的；多元的",ex:"The city has a diverse population.",exT:"这座城市人口多元。",root:"di+vers(转)+e→向不同方向转→多样",tip:"di两个+verse方向→多个方向→多样"},
+    {w:"dominate",ph:"/ˈdɒmɪneɪt/",pos:"v.",mean:"支配；控制；主导",ex:"China dominates the manufacturing sector.",exT:"中国主导制造业。",root:"domin(主人)+ate→做主人→支配",tip:"dom(domain领域)+inate→掌控领域→支配"},
+    {w:"economy",ph:"/ɪˈkɒnəmi/",pos:"n.",mean:"经济；节约；经济学",ex:"The economy is growing steadily.",exT:"经济稳步增长。",root:"eco(家庭)+nom(管理)+y→管家→经济",tip:"eco家+nomy管理→家庭管理→经济"},
+    {w:"education",ph:"/ˌedʒuˈkeɪʃən/",pos:"n.",mean:"教育；培养；教育学",ex:"Education is the key to success.",exT:"教育是成功的关键。",root:"edu(引导)+cation→引导出来→教育",tip:"edu引导+cation→引导出潜力→教育"},
+    {w:"effective",ph:"/ɪˈfektɪv/",pos:"adj.",mean:"有效的；实际的",ex:"Exercise is effective for weight loss.",exT:"锻炼对减肥有效。",root:"effect(效果)+ive→有效果的→有效",tip:"effect效果+ive→有效果→有效的"},
+    {w:"efficient",ph:"/ɪˈfɪʃənt/",pos:"adj.",mean:"高效的；有能力的",ex:"We need a more efficient system.",exT:"我们需要更高效的系统。",root:"ef+fici(做)+ent→做得好→高效",tip:"effect+ient→有效果的→高效的"},
+    {w:"effort",ph:"/ˈefərt/",pos:"n.",mean:"努力；尽力；成就",ex:"Success requires great effort.",exT:"成功需要巨大努力。",root:"ef+fort(强)→强力输出→努力",tip:"ef out+fort力量→向外出力→努力"},
+    {w:"eliminate",ph:"/ɪˈlɪmɪneɪt/",pos:"v.",mean:"消除；淘汰；排除",ex:"We must eliminate waste.",exT:"我们必须消除浪费。",root:"e+limin(阈值)+ate→越过阈值→消除",tip:"e out+limin门槛+ate→踢出门槛→淘汰"},
+    {w:"emerge",ph:"/ɪˈmɜːrdʒ/",pos:"v.",mean:"出现；浮现；兴起",ex:"New technologies emerge every year.",exT:"每年都有新技术出现。",root:"e+merge(沉)→从水中浮出→出现",tip:"e out+merge合并→从中涌现→出现"},
+    {w:"emphasis",ph:"/ˈemfəsɪs/",pos:"n.",mean:"强调；重点；重要性",ex:"The teacher put emphasis on grammar.",exT:"老师强调了语法。",root:"em+phas(显示)+is→显示出来→强调",tip:"em加强+phasis展示→加强展示→强调"},
+    {w:"encourage",ph:"/ɪnˈkɜːrɪdʒ/",pos:"v.",mean:"鼓励；激励；支持",ex:"Parents should encourage their children.",exT:"父母应该鼓励孩子。",root:"en+courage(勇气)→给予勇气→鼓励",tip:"en给予+courage勇气→给予勇气→鼓励"},
+    {w:"enormous",ph:"/ɪˈnɔːrməs/",pos:"adj.",mean:"巨大的；庞大的",ex:"The building is enormous.",exT:"这栋建筑非常巨大。",root:"e+norm(规范)+ous→超出规范→巨大",tip:"e超出+norm正常→超出正常→巨大"},
+    {w:"ensure",ph:"/ɪnˈʃʊər/",pos:"v.",mean:"确保；保证；使安全",ex:"Please ensure the door is locked.",exT:"请确保门已锁好。",root:"en+sure(确定)→使确定→确保",tip:"en使+sure确定→使确定→确保"},
+    {w:"environment",ph:"/ɪnˈvaɪrənmənt/",pos:"n.",mean:"环境；自然环境；周围情况",ex:"We must protect the environment.",exT:"我们必须保护环境。",root:"environ(周围)+ment→周围的东西→环境",tip:"environ周围+ment→周围状态→环境"},
+    {w:"essential",ph:"/ɪˈsenʃəl/",pos:"adj.",mean:"必不可少的；本质的；基本的",ex:"Water is essential for life.",exT:"水对生命必不可少。",root:"esse(存在)+ntial→存在的核心→本质的",tip:"essence本质+ial→本质的→必不可少"},
+    {w:"establish",ph:"/ɪˈstæblɪʃ/",pos:"v.",mean:"建立；建立；确立",ex:"The company was established in 1990.",exT:"该公司成立于1990年。",root:"e+stab(稳固)+lish→使稳固→建立",tip:"e+stable稳定+ish→使稳定→建立"},
+    {w:"evaluate",ph:"/ɪˈvæljueɪt/",pos:"v.",mean:"评估；评价；计算",ex:"We need to evaluate the results.",exT:"我们需要评估结果。",root:"e+valu(价值)+ate→给出价值→评估",tip:"e out+value价值+ate→提出价值→评估"},
+    {w:"evidence",ph:"/ˈevɪdəns/",pos:"n.",mean:"证据；证明；迹象",ex:"The evidence points to him.",exT:"证据指向他。",root:"e+vid(看)+ence→看到的东西→证据",tip:"evident明显的+ce→明显的证明→证据"},
+    {w:"examine",ph:"/ɪɡˈzæmɪn/",pos:"v.",mean:"检查；审查；考试",ex:"The doctor examined the patient.",exT:"医生检查了病人。",root:"ex+amin(推动)+e→向外推动→检查",tip:"exam考试+ine→进行考试检查→检查"},
+    {w:"except",ph:"/ɪkˈsept/",pos:"prep./conj.",mean:"除了；除非",ex:"Everyone came except Tom.",exT:"除了汤姆，所有人都来了。",root:"ex+cept(取)→取出来→除外",tip:"ex排除+cept取→排除在外→除了"},
+    {w:"expand",ph:"/ɪkˈspænd/",pos:"v.",mean:"扩大；展开；扩张",ex:"The company plans to expand overseas.",exT:"公司计划向海外扩张。",root:"ex+pand(展开)→向外展开→扩大",tip:"ex向外+pand展开→向外展开→扩大"},
+    {w:"expect",ph:"/ɪkˈspekt/",pos:"v.",mean:"预计；期望；要求",ex:"I expect you to be on time.",exT:"我期望你准时到。",root:"ex+pect(看)→向外看→期待",tip:"ex out+pect看→向外期待→期望"},
+    {w:"experience",ph:"/ɪkˈspɪəriəns/",pos:"n./v.",mean:"经验；经历；体验",ex:"Experience is the best teacher.",exT:"经验是最好的老师。",root:"ex+peri(尝试)+ence→尝试得来→经验",tip:"expert专家+ience→有专家经验→经验"},
+    {w:"experiment",ph:"/ɪkˈsperɪmənt/",pos:"n./v.",mean:"实验；试验",ex:"Scientists conduct experiments.",exT:"科学家进行实验。",root:"ex+peri(尝试)+ment→尝试→实验",tip:"expert专家+iment→专家尝试→实验"},
+    {w:"explain",ph:"/ɪkˈspleɪn/",pos:"v.",mean:"解释；说明；阐述",ex:"Can you explain this concept?",exT:"你能解释这个概念吗？",root:"ex+plain(平)→摊平→解释清楚",tip:"ex向外+plain平原→铺平→解释清楚"},
+    {w:"explore",ph:"/ɪkˈsplɔːr/",pos:"v.",mean:"探索；探险；研究",ex:"We explored the forest.",exT:"我们探索了森林。",root:"ex+plore(哭泣/找)→向外找→探索",tip:"ex out+plore哭出→哭着探索→探险"},
+    {w:"expose",ph:"/ɪkˈspoʊz/",pos:"v.",mean:"暴露；揭露；使接触",ex:"The report exposed the corruption.",exT:"报告揭露了腐败。",root:"ex+pose(放)→向外放→暴露",tip:"ex out+pose姿势→摆出→暴露"},
+    {w:"extensive",ph:"/ɪkˈstensɪv/",pos:"adj.",mean:"广泛的；大量的；广博的",ex:"She has extensive experience.",exT:"她有丰富的经验。",root:"ex+tens(伸展)+ive→向外伸展→广泛",tip:"extend扩展+ive→扩展的→广泛的"},
+    {w:"factor",ph:"/ˈfæktər/",pos:"n.",mean:"因素；要素；因子",ex:"Many factors affect the result.",exT:"许多因素影响结果。",root:"fact(做)+or→做成的东西→因素",tip:"fact事实+or→影响事实的→因素"},
+    {w:"failure",ph:"/ˈfeɪljər/",pos:"n.",mean:"失败；故障；未能",ex:"Failure is the mother of success.",exT:"失败是成功之母。",root:"fail(失败)+ure→失败状态→失败",tip:"fail失败+ure→失败的结果→失败"},
+    {w:"familiar",ph:"/fəˈmɪliər/",pos:"adj.",mean:"熟悉的；家常的；亲密的",ex:"Are you familiar with this topic?",exT:"你熟悉这个话题吗？",root:"famili(家庭)+ar→家庭般熟悉→熟悉",tip:"family家庭+ar→像家人一样→熟悉"},
+    {w:"feature",ph:"/ˈfiːtʃər/",pos:"n./v.",mean:"特征；特点；以…为特色",ex:"The phone has many great features.",exT:"这部手机有很多优秀特性。",root:"feat(做)+ure→做出来的特点→特征",tip:"feat特技+ure→特技性质→特征"},
+    {w:"figure",ph:"/ˈfɪɡjər/",pos:"n./v.",mean:"数字；图形；认为；计算",ex:"Can you figure out the answer?",exT:"你能算出答案吗？",root:"figur(形状)+e→形状→图形/数字",tip:"fig图+ure状态→图形/数字"},
+    {w:"flexible",ph:"/ˈfleksɪbəl/",pos:"adj.",mean:"灵活的；柔韧的；可变通的",ex:"We need a flexible approach.",exT:"我们需要灵活的方法。",root:"flex(弯曲)+ible→可以弯曲→灵活",tip:"flex弯曲+ible能→能弯曲→灵活的"},
+    {w:"focus",ph:"/ˈfoʊkəs/",pos:"v./n.",mean:"集中；聚焦；焦点",ex:"Please focus on the main point.",exT:"请集中在要点上。",root:"foc(炉)+us→炉火集中→焦点",tip:"focus→fo+cus顾客→聚焦顾客→专注"},
+    {w:"forbid",ph:"/fəˈbɪd/",pos:"v.",mean:"禁止；不许",ex:"Smoking is forbidden here.",exT:"这里禁止吸烟。",root:"for(对抗)+bid(命令)→命令对抗→禁止",tip:"for反对+bid命令→反对命令→禁止"},
+    {w:"formal",ph:"/ˈfɔːrməl/",pos:"adj.",mean:"正式的；正规的；形式的",ex:"Please wear formal attire.",exT:"请穿正装。",root:"form(形式)+al→有形式的→正式",tip:"form形式+al→有形式→正式的"},
+    {w:"frequent",ph:"/ˈfriːkwənt/",pos:"adj.",mean:"频繁的；经常的",ex:"He makes frequent trips to Beijing.",exT:"他经常去北京出差。",root:"frequ(多)+ent→多次→频繁",tip:"frequent→free+quent→自由地频繁"},
+    {w:"function",ph:"/ˈfʌŋkʃən/",pos:"n./v.",mean:"功能；作用；运行",ex:"What is the function of this button?",exT:"这个按钮的功能是什么？",root:"funct(完成)+ion→完成的工作→功能",tip:"fun趣味+ction→有趣的功能"},
+    {w:"fundamental",ph:"/ˌfʌndəˈmentəl/",pos:"adj.",mean:"基本的；根本的；基础",ex:"This is a fundamental principle.",exT:"这是一个基本原则。",root:"fund(基础)+amental→基础的",tip:"fund基金+amental→基础金→根本的"},
+    {w:"generate",ph:"/ˈdʒenəreɪt/",pos:"v.",mean:"产生；生成；引起",ex:"Solar panels generate electricity.",exT:"太阳能板发电。",root:"gen(产生)+erate→产生→生成",tip:"gene基因+rate→基因产生→生成"},
+    {w:"global",ph:"/ˈɡloʊbəl/",pos:"adj.",mean:"全球的；全球性的",ex:"Global warming is a serious problem.",exT:"全球变暖是个严重问题。",root:"glob(球)+al→全球的",tip:"globe地球仪+al→地球仪的→全球的"},
+    {w:"graduate",ph:"/ˈɡrædʒuət/",pos:"v./n.",mean:"毕业；渐变；毕业生",ex:"She graduated from Harvard.",exT:"她从哈佛毕业。",root:"gradu(步骤)+ate→一步步→毕业",tip:"grade年级+uate→完成年级→毕业"},
+    {w:"guarantee",ph:"/ˌɡærənˈtiː/",pos:"v./n.",mean:"保证；担保",ex:"I guarantee this product is safe.",exT:"我保证这个产品是安全的。",root:"guarantee→保证人制度",tip:"guar+antee蚂蚁→让蚂蚁保证→担保"},
+    {w:"guideline",ph:"/ˈɡaɪdlaɪn/",pos:"n.",mean:"指导方针；准则",ex:"Follow the company's guidelines.",exT:"遵循公司的指导方针。",root:"guide(引导)+line(线)→引导线→指南",tip:"guide指南+line线→指导路线→准则"},
+    {w:"highlight",ph:"/ˈhaɪlaɪt/",pos:"v./n.",mean:"强调；突出；亮点",ex:"Please highlight the key points.",exT:"请突出重点。",root:"high(高)+light(光)→高亮→突出",tip:"high高+light光→高亮显示→强调"},
+    {w:"identify",ph:"/aɪˈdentɪfaɪ/",pos:"v.",mean:"识别；确认；认同",ex:"Can you identify the problem?",exT:"你能识别问题吗？",root:"ident(同一)+ify→使成为同一→识别",tip:"identity身份+fy→确认身份→识别"},
+    {w:"ignore",ph:"/ɪɡˈnɔːr/",pos:"v.",mean:"忽视；忽略；不理",ex:"Don't ignore warning signs.",exT:"不要忽视警告信号。",root:"i+gnore(知道的反义)→不知道→忽视",tip:"ig不+nore知→不知道→忽视"},
+    {w:"illustrate",ph:"/ˈɪləstreɪt/",pos:"v.",mean:"说明；举例；插图",ex:"Let me illustrate with an example.",exT:"让我用例子来说明。",root:"il+lustr(光)+ate→用光照明→说明",tip:"illus+trate路→用路说明→图解"},
+    {w:"impact",ph:"/ˈɪmpækt/",pos:"n./v.",mean:"影响；冲击；作用",ex:"Technology has a huge impact on life.",exT:"技术对生活影响巨大。",root:"im+pact(压)→压进去→冲击/影响",tip:"im进入+pact打包→打包进去→冲击"},
+    {w:"implement",ph:"/ˈɪmplɪment/",pos:"v./n.",mean:"实施；执行；工具",ex:"We need to implement the plan.",exT:"我们需要实施该计划。",root:"im+plement(填满)→填充完成→实施",tip:"im into+plement完成→完成进去→实施"},
+    {w:"imply",ph:"/ɪmˈplaɪ/",pos:"v.",mean:"暗示；意味着；包含",ex:"His smile implied that he agreed.",exT:"他的微笑暗示他同意了。",root:"im+ply(折叠)→折叠在里面→暗示",tip:"im inside+ply折→折进去→暗含"},
+    {w:"improve",ph:"/ɪmˈpruːv/",pos:"v.",mean:"改善；提高；改进",ex:"You should improve your English.",exT:"你应该提高你的英语。",root:"im+prove(证明)→证明更好→改善",tip:"im加强+prove证明→证明更好→改善"},
+    {w:"indicate",ph:"/ˈɪndɪkeɪt/",pos:"v.",mean:"表明；指示；显示",ex:"The report indicates a decline.",exT:"报告表明有下降。",root:"in+dic(说)+ate→说出来→表明",tip:"index指数+ate→指出→表明"},
+    {w:"individual",ph:"/ˌɪndɪˈvɪdʒuəl/",pos:"adj./n.",mean:"个人的；个体；个人",ex:"Everyone is an individual.",exT:"每个人都是独立的个体。",root:"in+divid(分)+ual→不可再分→个体",tip:"in不+divide分开→不能分→个体"},
+    {w:"influence",ph:"/ˈɪnfluəns/",pos:"n./v.",mean:"影响；作用；势力",ex:"Parents have a great influence on children.",exT:"父母对孩子影响很大。",root:"in+flu(流)+ence→流进去→影响",tip:"in into+fluence流→流进→影响"},
+    {w:"inform",ph:"/ɪnˈfɔːrm/",pos:"v.",mean:"通知；告知；举报",ex:"Please inform me of any changes.",exT:"请将任何变化告知我。",root:"in+form(形式)→给予形式→告知",tip:"in+form表格→填表告知→通知"},
+    {w:"initiative",ph:"/ɪˈnɪʃətɪv/",pos:"n.",mean:"主动性；倡议；首创精神",ex:"Take the initiative to help others.",exT:"主动帮助他人。",root:"initiat(开始)+ive→开始的→主动性",tip:"initial开始+ive→开始行动→主动"},
+    {w:"innovate",ph:"/ˈɪnəveɪt/",pos:"v.",mean:"创新；改革；引进新方法",ex:"Companies must innovate to survive.",exT:"公司必须创新才能生存。",root:"in+nov(新)+ate→引入新的→创新",tip:"in into+nova新星→带来新星→创新"},
+    {w:"inspire",ph:"/ɪnˈspaɪər/",pos:"v.",mean:"激励；鼓舞；启发",ex:"Her story inspired many people.",exT:"她的故事激励了很多人。",root:"in+spire(呼吸)→吹气→激励",tip:"in into+spire呼吸→吹进灵感→激励"},
+    {w:"integrate",ph:"/ˈɪntɪɡreɪt/",pos:"v.",mean:"整合；融合；使完整",ex:"We should integrate theory and practice.",exT:"我们应该整合理论与实践。",root:"integr(完整)+ate→使完整→整合",tip:"integer整数+ate→整合成完整→整合"},
+    {w:"interact",ph:"/ˌɪntərˈækt/",pos:"v.",mean:"互动；相互作用",ex:"Students should interact with teachers.",exT:"学生应该与老师互动。",root:"inter(相互)+act(行动)→相互行动→互动",tip:"inter之间+act行动→相互行动→互动"},
+    {w:"interpret",ph:"/ɪnˈtɜːrprɪt/",pos:"v.",mean:"解释；口译；诠释",ex:"How do you interpret this poem?",exT:"你如何解释这首诗？",root:"inter+pret(价格)→商议价格→解释",tip:"inter之间+pret→在两者之间→口译"},
+    {w:"investigate",ph:"/ɪnˈvestɪɡeɪt/",pos:"v.",mean:"调查；研究；侦查",ex:"Police investigated the crime.",exT:"警察调查了犯罪事件。",root:"in+vestig(追踪)+ate→追踪→调查",tip:"invest投资+igate→投入追查→调查"},
+    {w:"issue",ph:"/ˈɪʃuː/",pos:"n./v.",mean:"问题；发行；发出",ex:"This is an important issue.",exT:"这是一个重要问题。",root:"issu(出)+e→出来→发出/问题",tip:"is是+sue起诉→是否起诉→问题"},
+    {w:"justify",ph:"/ˈdʒʌstɪfaɪ/",pos:"v.",mean:"证明…有理；为…辩护",ex:"How can you justify such behavior?",exT:"你怎么为这种行为辩护？",root:"just(公正)+ify→使公正→证明合理",tip:"just公正+ify使→使公正→辩护"},
+    {w:"label",ph:"/ˈleɪbəl/",pos:"n./v.",mean:"标签；标记；把…称为",ex:"Read the label before use.",exT:"使用前请阅读标签。",root:"lab(工作)+el→工作标记→标签",tip:"label→贴标签标记"},
+    {w:"launch",ph:"/lɔːntʃ/",pos:"v./n.",mean:"发射；发布；发起",ex:"They launched a new product.",exT:"他们发布了一款新产品。",root:"launch→推出/发射",tip:"launch→向前投出→发射/发布"},
+    {w:"maintain",ph:"/meɪnˈteɪn/",pos:"v.",mean:"维持；保持；维修",ex:"We need to maintain good habits.",exT:"我们需要保持好习惯。",root:"main+tain(持有)→持有→维持",tip:"main主要+tain持有→持有主要→维持"},
+    {w:"majority",ph:"/məˈdʒɒrəti/",pos:"n.",mean:"多数；大多数；成年",ex:"The majority of students passed.",exT:"大多数学生通过了考试。",root:"major(大)+ity→大的数量→多数",tip:"major大+ity→大多数→多数"},
+    {w:"manage",ph:"/ˈmænɪdʒ/",pos:"v.",mean:"管理；处理；设法",ex:"She manages a large team.",exT:"她管理一个大团队。",root:"man(手)+age→用手操控→管理",tip:"man男人+age年龄→有年龄的人管理→管理"},
+    {w:"mechanism",ph:"/ˈmekənɪzəm/",pos:"n.",mean:"机制；机械装置；原理",ex:"What is the mechanism behind this?",exT:"这背后的机制是什么？",root:"mechan(机器)+ism→机器原理→机制",tip:"mechanic机械+ism→机械原理→机制"},
+    {w:"migrate",ph:"/maɪˈɡreɪt/",pos:"v.",mean:"迁移；移居；移动",ex:"Birds migrate south in winter.",exT:"鸟类冬天向南迁移。",root:"migr(移动)+ate→移动→迁移",tip:"migrate→mi+grate格子→穿越格子→迁移"},
+    {w:"modify",ph:"/ˈmɒdɪfaɪ/",pos:"v.",mean:"修改；修饰；更改",ex:"Please modify the document.",exT:"请修改文件。",root:"mod(模式)+ify→改变模式→修改",tip:"mode模式+ify→改变模式→修改"},
+    {w:"motivate",ph:"/ˈmoʊtɪveɪt/",pos:"v.",mean:"激励；激发；推动",ex:"Money alone cannot motivate employees.",exT:"金钱本身不能激励员工。",root:"motiv(运动)+ate→使运动→激励",tip:"motive动机+ate→给动机→激励"},
+    {w:"negotiate",ph:"/nɪˈɡoʊʃieɪt/",pos:"v.",mean:"谈判；协商；议价",ex:"We need to negotiate a better deal.",exT:"我们需要协商一个更好的协议。",root:"neg+otiate(经营)→共同经营→协商",tip:"neg否定+otiate→从否定中找共识→谈判"},
+    {w:"observe",ph:"/əbˈzɜːrv/",pos:"v.",mean:"观察；遵守；评论",ex:"Scientists observe nature carefully.",exT:"科学家仔细观察自然。",root:"ob+serve(保持)→保持注视→观察",tip:"ob向+serve服务→关注服务→观察"},
+    {w:"obtain",ph:"/əbˈteɪn/",pos:"v.",mean:"获得；得到；存在",ex:"How did you obtain this information?",exT:"你是如何获得这个信息的？",root:"ob+tain(持有)→持有→获得",tip:"ob向+tain拿→向那边拿→获得"},
+    {w:"obvious",ph:"/ˈɒbviəs/",pos:"adj.",mean:"明显的；显然的",ex:"The answer is obvious.",exT:"答案很明显。",root:"ob+vi(路)+ous→在路上→明显",tip:"ob在+via路上→在大路上→明显"},
+    {w:"occur",ph:"/əˈkɜːr/",pos:"v.",mean:"发生；出现；存在",ex:"The accident occurred last night.",exT:"事故发生在昨晚。",root:"oc+cur(跑)→跑出来→发生",tip:"oc+cur跑→跑出来→发生"},
+    {w:"opportunity",ph:"/ˌɒpəˈtjuːnəti/",pos:"n.",mean:"机会；时机；机遇",ex:"Don't miss this great opportunity.",exT:"不要错过这个好机会。",root:"op+port(港口)+unity→进港时机→机会",tip:"oppor+tunity→到港口的时机→机会"},
+    {w:"organize",ph:"/ˈɔːrɡənaɪz/",pos:"v.",mean:"组织；安排；整理",ex:"She organized the conference.",exT:"她组织了会议。",root:"organ(器官)+ize→使有器官→组织",tip:"organ器官+ize→使成器官→有组织"},
+    {w:"overcome",ph:"/ˌoʊvərˈkʌm/",pos:"v.",mean:"克服；战胜；压倒",ex:"You can overcome any obstacle.",exT:"你能克服任何障碍。",root:"over(超过)+come(来)→超越而来→克服",tip:"over超过+come来→超越来→克服"},
+    {w:"participate",ph:"/pɑːrˈtɪsɪpeɪt/",pos:"v.",mean:"参加；参与",ex:"Everyone should participate in class.",exT:"每个人都应该参与课堂。",root:"parti(部分)+cip(取)+ate→取一部分→参与",tip:"part部分+icipate→参与一部分→参加"},
+    {w:"perceive",ph:"/pərˈsiːv/",pos:"v.",mean:"感知；认为；察觉",ex:"How do you perceive this problem?",exT:"你如何看待这个问题？",root:"per+ceive(取)→通过感官取得→感知",tip:"per通过+ceive接收→接收信号→感知"},
+    {w:"perspective",ph:"/pərˈspektɪv/",pos:"n.",mean:"观点；视角；透视",ex:"Try to see things from a new perspective.",exT:"试着从新角度看事情。",root:"per+spect(看)+ive→看透→视角",tip:"per+spective(景色)→看穿景色→视角"},
+    {w:"potential",ph:"/pəˈtenʃəl/",pos:"adj./n.",mean:"潜在的；可能的；潜力",ex:"You have great potential.",exT:"你有很大的潜力。",root:"pot(能力)+ential→有能力的→潜力",tip:"pot(罐子)+ential→罐子里的潜力→潜力"},
+    {w:"predict",ph:"/prɪˈdɪkt/",pos:"v.",mean:"预测；预言；预报",ex:"It's hard to predict the future.",exT:"很难预测未来。",root:"pre(前)+dict(说)→提前说→预测",tip:"pre之前+dict说→提前说→预测"},
+    {w:"preserve",ph:"/prɪˈzɜːrv/",pos:"v.",mean:"保护；保存；保留",ex:"We should preserve our traditions.",exT:"我们应该保护传统。",root:"pre+serve(保持)→提前保持→保存",tip:"pre提前+serve服务→提前服务→保存"},
+    {w:"principle",ph:"/ˈprɪnsɪpəl/",pos:"n.",mean:"原则；原理；道义",ex:"Stick to your principles.",exT:"坚守你的原则。",root:"princ(第一)+iple→第一的东西→原则",tip:"prince王子+iple→王子的规则→原则"},
+    {w:"priority",ph:"/praɪˈɒrəti/",pos:"n.",mean:"优先；优先权；重点",ex:"Family is my top priority.",exT:"家庭是我的首要任务。",root:"prior(之前)+ity→排在前面→优先",tip:"prior之前+ity→排在前面→优先"},
+    {w:"process",ph:"/ˈprɒses/",pos:"n./v.",mean:"过程；处理；加工",ex:"Learning is a long process.",exT:"学习是一个漫长的过程。",root:"pro+cess(走)→向前走→过程",tip:"pro向前+cess走→向前走的步骤→过程"},
+    {w:"professional",ph:"/prəˈfeʃənəl/",pos:"adj./n.",mean:"专业的；职业的；专业人士",ex:"He is a professional athlete.",exT:"他是一名职业运动员。",root:"profess(声称)+ional→声称专业→专业",tip:"profession职业+al→职业的→专业的"},
+    {w:"promote",ph:"/prəˈmoʊt/",pos:"v.",mean:"促进；提升；宣传",ex:"Exercise promotes good health.",exT:"锻炼促进健康。",root:"pro+mote(移动)→向前移动→促进",tip:"pro向前+mote运动→推向前→促进/升职"},
+    {w:"propose",ph:"/prəˈpoʊz/",pos:"v.",mean:"提议；建议；求婚",ex:"I propose we take a break.",exT:"我提议休息一下。",root:"pro+pose(放)→向前放→提议",tip:"pro向前+pose提出→向前提出→提议"},
+    {w:"protect",ph:"/prəˈtekt/",pos:"v.",mean:"保护；防护",ex:"Wear sunscreen to protect your skin.",exT:"涂防晒霜保护皮肤。",root:"pro+tect(覆盖)→覆盖保护→保护",tip:"pro向前+tect盖→向前盖住→保护"},
+    {w:"provide",ph:"/prəˈvaɪd/",pos:"v.",mean:"提供；供给；规定",ex:"The school provides free meals.",exT:"学校提供免费餐食。",root:"pro+vide(见)→预见需要→提供",tip:"pro向前+vide看→向前看到需求→提供"},
+    {w:"publish",ph:"/ˈpʌblɪʃ/",pos:"v.",mean:"出版；发表；公布",ex:"She published her first book.",exT:"她出版了她的第一本书。",root:"pub(公众)+lish→使公开→出版",tip:"public公众+ish→向公众发→出版"},
+    {w:"pursue",ph:"/pərˈsjuː/",pos:"v.",mean:"追求；追逐；从事",ex:"Pursue your dreams with passion.",exT:"热情地追求你的梦想。",root:"pur+sue(跟随)→一直跟随→追求",tip:"pur+sue诉讼→追着诉讼→追求"},
+    {w:"qualify",ph:"/ˈkwɒlɪfaɪ/",pos:"v.",mean:"使有资格；取得资格；限定",ex:"You need a degree to qualify.",exT:"你需要学位才能具备资格。",root:"qual(质量)+ify→使有质量→使有资格",tip:"quality质量+ify→有质量→具备资格"},
+    {w:"recognize",ph:"/ˈrekəɡnaɪz/",pos:"v.",mean:"认识；识别；承认",ex:"I recognize his voice.",exT:"我认出了他的声音。",root:"re+cogn(知道)+ize→再次知道→认识",tip:"re再次+cognize了解→再次了解→识别"},
+    {w:"reduce",ph:"/rɪˈdjuːs/",pos:"v.",mean:"减少；降低；使…变为",ex:"We should reduce plastic use.",exT:"我们应该减少塑料使用。",root:"re+duce(引导)→引导向小→减少",tip:"re回+duce引导→引导回来减少→减少"},
+    {w:"reflect",ph:"/rɪˈflekt/",pos:"v.",mean:"反射；反映；思考",ex:"The lake reflects the mountains.",exT:"湖面倒映着山峦。",root:"re+flect(弯曲)→弯曲回来→反射",tip:"re回+flect弯→弯曲回来→反射/反思"},
+    {w:"relate",ph:"/rɪˈleɪt/",pos:"v.",mean:"联系；涉及；讲述",ex:"How does this relate to the topic?",exT:"这与话题有什么关联？",root:"re+late(带)→带回联系→联系",tip:"re回+late→带回关系→联系"},
+    {w:"rely",ph:"/rɪˈlaɪ/",pos:"v.",mean:"依靠；依赖；信任",ex:"You can rely on me.",exT:"你可以依靠我。",root:"re+ly(绑)→绑回来→依靠",tip:"rely→re+ly绑→紧紧绑着→依靠"},
+    {w:"represent",ph:"/ˌreprɪˈzent/",pos:"v.",mean:"代表；表示；描绘",ex:"She represents our school.",exT:"她代表我们学校。",root:"re+present(呈现)→再次呈现→代表",tip:"re+present现在→再次现身→代表"},
+    {w:"require",ph:"/rɪˈkwaɪər/",pos:"v.",mean:"需要；要求；规定",ex:"This job requires experience.",exT:"这份工作需要经验。",root:"re+quire(寻求)→再次寻求→需要",tip:"re+quire查询→不断查询→需要"},
+    {w:"research",ph:"/rɪˈsɜːrtʃ/",pos:"n./v.",mean:"研究；调查；科研",ex:"Research shows exercise is important.",exT:"研究表明锻炼很重要。",root:"re+search(搜索)→反复搜索→研究",tip:"re反复+search搜索→反复搜索→研究"},
+    {w:"reserve",ph:"/rɪˈzɜːrv/",pos:"v./n.",mean:"预订；保留；储备",ex:"I'd like to reserve a table.",exT:"我想预订一张桌子。",root:"re+serve(保持)→保持备用→保留",tip:"re再+serve服务→再次服务保留→预订"},
+    {w:"resolve",ph:"/rɪˈzɒlv/",pos:"v.",mean:"解决；决定；分解",ex:"We need to resolve this conflict.",exT:"我们需要解决这个冲突。",root:"re+solve(松开)→解开→解决",tip:"re+solve解决→重新解开→解决"},
+    {w:"resource",ph:"/rɪˈsɔːrs/",pos:"n.",mean:"资源；财力；谋略",ex:"Water is a precious resource.",exT:"水是宝贵的资源。",root:"re+source(来源)→来源→资源",tip:"re+source来源→可以回来取→资源"},
+    {w:"respond",ph:"/rɪˈspɒnd/",pos:"v.",mean:"回应；回答；响应",ex:"Please respond to my email.",exT:"请回复我的邮件。",root:"re+spond(承诺)→回应承诺→回应",tip:"re回+spond→回应→响应"},
+    {w:"reveal",ph:"/rɪˈviːl/",pos:"v.",mean:"揭示；透露；显示",ex:"The investigation revealed the truth.",exT:"调查揭示了真相。",root:"re+veal(遮盖的反义)→拿掉遮盖→揭示",tip:"re+veal面纱→揭开面纱→揭示"},
+    {w:"significant",ph:"/sɪɡˈnɪfɪkənt/",pos:"adj.",mean:"重要的；显著的；有意义的",ex:"This is a significant achievement.",exT:"这是一个重大成就。",root:"signif(标志)+icant→有标志→重要",tip:"sign标志+ificant→有明显标志→显著"},
+    {w:"solution",ph:"/səˈluːʃən/",pos:"n.",mean:"解决方案；解答；溶液",ex:"We need a creative solution.",exT:"我们需要创造性的解决方案。",root:"solut(松开)+ion→松开困难→解决方案",tip:"solve解决+ution→解决的过程→方案"},
+    {w:"strategy",ph:"/ˈstrætədʒi/",pos:"n.",mean:"策略；战略；计划",ex:"We need a new marketing strategy.",exT:"我们需要新的营销策略。",root:"strat(军队)+egy→军队部署→策略",tip:"strat+egy能量→战略能量→策略"},
+    {w:"struggle",ph:"/ˈstrʌɡəl/",pos:"v./n.",mean:"斗争；挣扎；努力",ex:"He struggled to finish the marathon.",exT:"他挣扎着完成了马拉松。",root:"strugg(扭打)+le→扭打→挣扎",tip:"str+uggle→搅动挣脱→挣扎"},
+    {w:"sufficient",ph:"/səˈfɪʃənt/",pos:"adj.",mean:"足够的；充分的",ex:"Is there sufficient evidence?",exT:"有足够的证据吗？",root:"suf+fici(做)+ent→做得够多→足够",tip:"su+fficient→足够做事→足够的"},
+    {w:"support",ph:"/səˈpɔːrt/",pos:"v./n.",mean:"支持；支撑；赡养",ex:"Thank you for your support.",exT:"感谢你的支持。",root:"sup+port(运)→运来支撑→支持",tip:"sup上+port港口→支撑港口→支持"},
+    {w:"survive",ph:"/sərˈvaɪv/",pos:"v.",mean:"幸存；生存；比…活得长",ex:"Only the fittest survive.",exT:"只有最适应的才能生存。",root:"sur+vive(活)→超越死亡→生存",tip:"sur超过+vive活→超越死亡→幸存"},
+    {w:"technology",ph:"/tekˈnɒlədʒi/",pos:"n.",mean:"技术；科技；工艺",ex:"Technology is changing our lives.",exT:"技术正在改变我们的生活。",root:"techno(技艺)+logy(学科)→技术学",tip:"tech技术+no+logy学→技术学→科技"},
+    {w:"tendency",ph:"/ˈtendənsi/",pos:"n.",mean:"倾向；趋势；偏好",ex:"He has a tendency to be late.",exT:"他有迟到的倾向。",root:"tend(伸展)+ency→向某方向伸→倾向",tip:"tend趋向+ency→趋向的状态→倾向"},
+    {w:"transform",ph:"/trænsˈfɔːrm/",pos:"v.",mean:"改变；变换；转化",ex:"Reading can transform your mind.",exT:"阅读可以改变你的思维。",root:"trans+form(形式)→改变形式→转变",tip:"trans跨越+form形式→跨越形式→变形"},
+    {w:"typically",ph:"/ˈtɪpɪkli/",pos:"adv.",mean:"通常；典型地；一般",ex:"He typically wakes up at 6 AM.",exT:"他通常在早上6点起床。",root:"typical(典型)+ly→典型地→通常",tip:"type类型+ical→典型类型+ly→通常"},
+    {w:"unique",ph:"/juːˈniːk/",pos:"adj.",mean:"独特的；唯一的；独一无二",ex:"Everyone has a unique personality.",exT:"每个人都有独特的个性。",root:"uni(一)+que→只有一个→唯一",tip:"uni一+que→只有一个→唯一独特"},
+    {w:"utilize",ph:"/ˈjuːtəlaɪz/",pos:"v.",mean:"利用；使用；运用",ex:"We should utilize available resources.",exT:"我们应该利用可用资源。",root:"util(用)+ize→使用→利用",tip:"utility工具+ize→使用工具→利用"},
+    {w:"various",ph:"/ˈveəriəs/",pos:"adj.",mean:"各种各样的；多样的",ex:"There are various ways to learn.",exT:"有各种各样的学习方式。",root:"vari(变化)+ous→有变化的→多样",tip:"vary变化+ious→多种变化→各种各样"},
+    {w:"welfare",ph:"/ˈwelfeər/",pos:"n.",mean:"福利；幸福；社会保障",ex:"The government cares about citizens' welfare.",exT:"政府关心公民的福利。",root:"well(好)+fare(旅行)→过得好→福利",tip:"well好+fare生活→好的生活→福利"},
+  ]
+};
+
+// ===================== 状态管理 =====================
+let state = {
+  currentBook: 'cet4',
+  dailyCount: 20,
+  studyQueue: [],
+  studyIndex: 0,
+  currentWord: null,
+  isStudying: false,
+  wordData: {},      // {word: {status:'unknown'|'review'|'known', nextReview, favored, times}}
+  stats: {
+    totalLearned: 0,
+    studyDays: 0,
+    todayLearned: 0,
+    lastStudyDate: '',
+    checkinDays: []
+  }
+};
+
+// ===================== 本地存储 =====================
+function saveState() {
+  try {
+    localStorage.setItem('ciguang_state', JSON.stringify(state));
+  } catch(e){}
+}
+function loadState() {
+  try {
+    const s = localStorage.getItem('ciguang_state');
+    if (s) {
+      const loaded = JSON.parse(s);
+      state = {...state, ...loaded};
+    }
+  } catch(e){}
+}
+
+// ===================== 初始化 =====================
+function init() {
+  loadState();
+  checkNewDay();
+  updateUI();
+  renderCheckin();
+  initSwipe();
+  updateBookCounts();
+}
+
+function checkNewDay() {
+  const today = new Date().toDateString();
+  if (state.stats.lastStudyDate !== today) {
+    state.stats.todayLearned = 0;
+    state.stats.lastStudyDate = today;
+    if (!state.stats.checkinDays.includes(today)) {
+      // don't add yet, add when user studies
+    }
+  }
+}
+
+function updateBookCounts() {
+  document.getElementById('cet4-count').textContent = WORD_BANKS.cet4.length;
+  document.getElementById('cet6-count').textContent = WORD_BANKS.cet6.length;
+}
+
+// ===================== 主题切换 =====================
+let isDark = localStorage.getItem('ciguang_theme') === 'dark';
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  document.getElementById('theme-btn').textContent = isDark ? '☀️' : '🌙';
+  localStorage.setItem('ciguang_theme', isDark ? 'dark' : 'light');
+}
+document.getElementById('theme-btn').onclick = () => { isDark = !isDark; applyTheme(); };
+applyTheme();
+
+// ===================== 页面切换 =====================
+function switchPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (name === 'review') renderReviewList('all');
+  if (name === 'stats') updateStatsPage();
+  if (name === 'fav') renderFavList();
+}
+
+// ===================== 首页UI更新 =====================
+function updateUI() {
+  const wd = state.wordData;
+  let total = 0, known = 0, review = 0, fav = 0, unknown = 0;
+  Object.values(wd).forEach(v => {
+    total++;
+    if (v.status === 'known') known++;
+    else if (v.status === 'review') review++;
+    else if (v.status === 'unknown') unknown++;
+    if (v.favored) fav++;
+  });
+
+  // 首页
+  document.getElementById('h-total').textContent = state.stats.totalLearned;
+  document.getElementById('h-days').textContent = state.stats.checkinDays.length;
+  document.getElementById('h-today').textContent = state.stats.todayLearned;
+  document.getElementById('stat-total').textContent = state.stats.totalLearned;
+  document.getElementById('stat-known').textContent = known;
+  document.getElementById('stat-review').textContent = review;
+  document.getElementById('stat-fav').textContent = fav;
+
+  // 进度
+  const done = state.stats.todayLearned;
+  const target = state.dailyCount;
+  const pct = Math.min(100, Math.round(done / target * 100));
+  document.getElementById('today-prog').style.width = pct + '%';
+  document.getElementById('prog-done').textContent = done + ' 已学';
+  document.getElementById('prog-left').textContent = Math.max(0, target - done) + ' 剩余';
+  document.getElementById('daily-count').textContent = target;
+
+  document.getElementById('current-book-label').textContent =
+    state.currentBook === 'cet4' ? 'CET-4 词汇' : 'CET-6 词汇';
+}
+
+// ===================== 词书选择 =====================
+function selectBook(book) {
+  state.currentBook = book;
+  document.querySelectorAll('.book-card').forEach(c => c.classList.remove('active'));
+  document.querySelector('.book-card.' + book).classList.add('active');
+  updateUI();
+  saveState();
+  showToast(book === 'cet4' ? '已切换到四级词书' : '已切换到六级词书');
+}
+
+// ===================== 每日数量 =====================
+function changeCount(delta) {
+  state.dailyCount = Math.max(5, Math.min(100, state.dailyCount + delta));
+  updateUI();
+  saveState();
+}
+
+// ===================== 开始学习 =====================
+function startStudy() {
+  const bank = WORD_BANKS[state.currentBook];
+  // 优先安排到期复习词，再安排新词
+  const today = Date.now();
+  let queue = [];
+
+  // 找到期复习的词
+  const dueWords = bank.filter(w => {
+    const wd = state.wordData[w.w];
+    return wd && wd.nextReview && wd.nextReview <= today && wd.status !== 'known';
+  });
+
+  // 新词（未学过的）
+  const learnedSet = new Set(Object.keys(state.wordData));
+  const newWords = bank.filter(w => !learnedSet.has(w.w));
+
+  // 组合队列
+  queue = [...dueWords, ...newWords].slice(0, state.dailyCount);
+
+  // 如果不够，补充复习known的词
+  if (queue.length < state.dailyCount) {
+    const knownWords = bank.filter(w => {
+      const wd = state.wordData[w.w];
+      return wd && wd.status === 'known' && !queue.find(q => q.w === w.w);
+    });
+    queue = [...queue, ...knownWords.slice(0, state.dailyCount - queue.length)];
+  }
+
+  if (queue.length === 0) {
+    showToast('🎉 本书单词已全部学完！');
+    return;
+  }
+
+  // 打乱顺序
+  for (let i = queue.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [queue[i], queue[j]] = [queue[j], queue[i]];
+  }
+
+  state.studyQueue = queue;
+  state.studyIndex = 0;
+  state.isStudying = true;
+
+  // 显示学习页面
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('study-page').classList.add('active');
+  document.getElementById('bottom-nav').style.display = 'none';
+  document.getElementById('detail-btn').style.display = 'flex';
+
+  loadCard();
+}
+
+// ===================== 退出学习 =====================
+function exitStudy() {
+  state.isStudying = false;
+  document.getElementById('study-page').classList.remove('active');
+  document.getElementById('bottom-nav').style.display = 'flex';
+  document.getElementById('detail-btn').style.display = 'none';
+  document.getElementById('page-home').classList.add('active');
+  document.querySelector('.nav-item').classList.add('active');
+  updateUI();
+  saveState();
+}
+
+// ===================== 加载卡片 =====================
+function loadCard() {
+  if (state.studyIndex >= state.studyQueue.length) {
+    finishStudy();
+    return;
+  }
+
+  state.currentWord = state.studyQueue[state.studyIndex];
+  const w = state.currentWord;
+
+  // 更新进度
+  const pct = (state.studyIndex / state.studyQueue.length * 100).toFixed(0);
+  document.getElementById('study-prog-fill').style.width = pct + '%';
+  document.getElementById('study-prog-text').textContent =
+    (state.studyIndex + 1) + ' / ' + state.studyQueue.length;
+
+  // 重置翻转
+  const card = document.getElementById('flip-card');
+  card.classList.remove('flipped');
+
+  // 填充正面
+  document.getElementById('card-word').textContent = w.w;
+  document.getElementById('card-phonetic').textContent = w.ph;
+
+  // 填充背面
+  document.getElementById('card-pos').textContent = w.pos;
+  document.getElementById('card-meaning').textContent = w.mean;
+  document.getElementById('card-example').innerHTML =
+    '<em>' + highlightWord(w.ex, w.w) + '</em><div class="trans">' + w.exT + '</div>';
+
+  // 收藏状态
+  updateFavBtn();
+
+  // 动画入场
+  animateCardIn();
+}
+
+function highlightWord(sentence, word) {
+  const re = new RegExp('\\b' + word + '\\w*\\b', 'gi');
+  return sentence.replace(re, m => '<strong style="color:var(--accent)">' + m + '</strong>');
+}
+
+function animateCardIn() {
+  const wrapper = document.getElementById('flip-wrapper');
+  wrapper.style.transition = 'none';
+  wrapper.style.opacity = '0';
+  wrapper.style.transform = 'scale(0.94) translateY(10px)';
+  setTimeout(() => {
+    wrapper.style.transition = 'all 0.4s cubic-bezier(0.34,1.2,0.64,1)';
+    wrapper.style.opacity = '1';
+    wrapper.style.transform = 'scale(1) translateY(0)';
+  }, 20);
+}
+
+// ===================== 翻转卡片 =====================
+document.getElementById('flip-card').addEventListener('click', function(e) {
+  if (e.target.closest('.fav-btn') || e.target.closest('.sound-btn')) return;
+  this.classList.toggle('flipped');
+});
+
+// ===================== 标记单词 =====================
+function markWord(status) {
+  const w = state.currentWord;
+  if (!w) return;
+
+  // 艾宾浩斯复习间隔（毫秒）
+  const intervals = {
+    unknown: 1 * 60 * 1000,        // 1分钟后（测试用，实际1天）
+    review: 24 * 3600 * 1000,      // 1天后
+    known: 7 * 24 * 3600 * 1000    // 7天后
+  };
+  // 真实艾宾浩斯: 1天, 2天, 4天, 7天, 15天
+  const ebbinghaus = [1,2,4,7,15,30];
+
+  const existing = state.wordData[w.w];
+  const times = existing ? (existing.times || 0) + 1 : 1;
+  const dayIdx = Math.min(times - 1, ebbinghaus.length - 1);
+  const nextDays = status === 'unknown' ? 0.5 :
+                   status === 'known' ? ebbinghaus[dayIdx] : 1;
+
+  state.wordData[w.w] = {
+    status: status,
+    nextReview: Date.now() + nextDays * 24 * 3600 * 1000,
+    favored: existing ? existing.favored : false,
+    times: times,
+    word: w.w,
+    book: state.currentBook
+  };
+
+  // 更新统计
+  if (!existing) {
+    state.stats.totalLearned++;
+    state.stats.todayLearned++;
+  }
+
+  // 打卡
+  const today = new Date().toDateString();
+  if (!state.stats.checkinDays.includes(today)) {
+    state.stats.checkinDays.push(today);
+  }
+
+  // 视觉反馈
+  const wrapper = document.getElementById('flip-wrapper');
+  const color = status === 'known' ? 'rgba(34,197,94,0.15)' : 'rgba(244,63,94,0.15)';
+  wrapper.style.background = color;
+  setTimeout(() => { wrapper.style.background = ''; }, 300);
+
+  state.studyIndex++;
+  setTimeout(() => loadCard(), 350);
+}
+
+// ===================== 完成学习 =====================
+function finishStudy() {
+  saveState();
+  const today = new Date().toDateString();
+  if (!state.stats.checkinDays.includes(today)) {
+    state.stats.checkinDays.push(today);
+  }
+  state.stats.studyDays = state.stats.checkinDays.length;
+  saveState();
+
+  // 退出学习页
+  document.getElementById('study-page').classList.remove('active');
+  document.getElementById('bottom-nav').style.display = 'flex';
+  document.getElementById('detail-btn').style.display = 'none';
+  document.getElementById('page-home').classList.add('active');
+  document.querySelector('.nav-item').classList.add('active');
+
+  updateUI();
+  showCelebration();
+  launchConfetti();
+}
+
+// ===================== 音频播放 =====================
+function playSound(e) {
+  e.stopPropagation();
+  const w = state.currentWord || (state.modalWord ? {w: state.modalWord} : null);
+  if (!w) return;
+
+  const btn = e.currentTarget;
+  btn.classList.add('playing');
+  setTimeout(() => btn.classList.remove('playing'), 500);
+
+  // 使用Web Speech API
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(w.w);
+    u.lang = 'en-US';
+    u.rate = 0.85;
+    u.pitch = 1;
+    window.speechSynthesis.speak(u);
+  } else {
+    showToast('此设备不支持语音合成');
+  }
+}
+
+// ===================== 收藏 =====================
+function toggleFav(e) {
+  e.stopPropagation();
+  const w = state.currentWord;
+  if (!w) return;
+
+  if (!state.wordData[w.w]) {
+    state.wordData[w.w] = {status:'unknown', nextReview:Date.now(), favored:true, times:0, word:w.w, book:state.currentBook};
+  } else {
+    state.wordData[w.w].favored = !state.wordData[w.w].favored;
+  }
+
+  updateFavBtn();
+  showToast(state.wordData[w.w].favored ? '⭐ 已收藏' : '已取消收藏');
+  saveState();
+}
+
+function updateFavBtn() {
+  const w = state.currentWord;
+  if (!w) return;
+  const isFav = state.wordData[w.w]?.favored;
+  document.getElementById('fav-btn').textContent = isFav ? '⭐' : '🤍';
+  document.getElementById('fav-btn').classList.toggle('active', !!isFav);
+  const btn2 = document.getElementById('fav-btn2');
+  if (btn2) { btn2.textContent = isFav ? '⭐' : '🤍'; btn2.classList.toggle('active', !!isFav); }
+}
+
+// ===================== 复习列表 =====================
+let currentReviewTab = 'all';
+function switchReviewTab(tab, btn) {
+  currentReviewTab = tab;
+  document.querySelectorAll('.rtab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderReviewList(tab);
+}
+
+function renderReviewList(tab) {
+  const list = document.getElementById('review-list');
+  const allBooks = [...WORD_BANKS.cet4, ...WORD_BANKS.cet6];
+  const wordMap = {};
+  allBooks.forEach(w => wordMap[w.w] = w);
+
+  let items = Object.entries(state.wordData).filter(([k, v]) => {
+    if (tab === 'all') return true;
+    if (tab === 'fav') return v.favored;
+    return v.status === tab;
+  }).map(([k, v]) => ({...v, wordObj: wordMap[k]}));
+
+  if (items.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="emoji">🌱</div><p>这里还是空的<br>快去学习新单词吧！</p></div>`;
+    return;
+  }
+
+  list.innerHTML = items.map(item => {
+    if (!item.wordObj) return '';
+    const statusMap = {unknown:'不认识', review:'待复习', known:'已掌握'};
+    return `<div class="review-item ${item.status}" onclick="showWordDetail('${item.wordObj.w}')">
+      <div class="ri-word">${item.wordObj.w}</div>
+      <div class="ri-meaning">${item.wordObj.mean}</div>
+      ${item.favored ? '<span style="font-size:16px">⭐</span>' : ''}
+      <div class="ri-tag ${item.status}">${statusMap[item.status] || item.status}</div>
+    </div>`;
+  }).join('');
+}
+
+// ===================== 收藏列表 =====================
+function renderFavList() {
+  const list = document.getElementById('fav-list');
+  const allBooks = [...WORD_BANKS.cet4, ...WORD_BANKS.cet6];
+  const wordMap = {};
+  allBooks.forEach(w => wordMap[w.w] = w);
+
+  const favItems = Object.entries(state.wordData)
+    .filter(([k,v]) => v.favored)
+    .map(([k,v]) => ({...v, wordObj: wordMap[k]}));
+
+  if (favItems.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="emoji">⭐</div><p>还没有收藏单词<br>学习时点击❤️收藏难词</p></div>`;
+    return;
+  }
+
+  list.innerHTML = favItems.map(item => {
+    if (!item.wordObj) return '';
+    return `<div class="review-item ${item.status}" onclick="showWordDetail('${item.wordObj.w}')">
+      <div class="ri-word">${item.wordObj.w}</div>
+      <div class="ri-meaning">${item.wordObj.mean}</div>
+      <span style="font-size:16px">⭐</span>
+    </div>`;
+  }).join('');
+}
+
+// ===================== 统计页 =====================
+function updateStatsPage() {
+  const wd = state.wordData;
+  let unknown = 0, fav = 0;
+  Object.values(wd).forEach(v => {
+    if (v.status === 'unknown') unknown++;
+    if (v.favored) fav++;
+  });
+
+  document.getElementById('big-total').textContent = state.stats.totalLearned;
+  document.getElementById('s-days').textContent = state.stats.checkinDays.length;
+  document.getElementById('s-fav').textContent = fav;
+  document.getElementById('s-today').textContent = state.stats.todayLearned;
+  document.getElementById('s-unknown').textContent = unknown;
+
+  renderCheckin();
+}
+
+function renderCheckin() {
+  const grid = document.getElementById('checkin-grid');
+  if (!grid) return;
+  const today = new Date();
+  const days = [];
+  for (let i = 27; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    days.push(d);
+  }
+  grid.innerHTML = days.map((d, i) => {
+    const dStr = d.toDateString();
+    const isToday = d.toDateString() === today.toDateString();
+    const done = state.stats.checkinDays.includes(dStr);
+    return `<div class="checkin-dot ${done?'done':''} ${isToday?'today':''}" title="${d.toLocaleDateString()}">${d.getDate()}</div>`;
+  }).join('');
+}
+
+// ===================== 单词详情弹窗 =====================
+let modalWordObj = null;
+state.modalWord = null;
+
+function showWordDetail(wordStr) {
+  const allBooks = [...WORD_BANKS.cet4, ...WORD_BANKS.cet6];
+  const w = allBooks.find(x => x.w === wordStr) || state.currentWord;
+  if (!w) return;
+
+  modalWordObj = w;
+  state.modalWord = w.w;
+
+  document.getElementById('modal-word').textContent = w.w;
+  document.getElementById('modal-phonetic').textContent = w.ph;
+
+  document.getElementById('modal-defs').innerHTML =
+    `<div class="modal-def"><span class="pos">${w.pos}</span><span>${w.mean}</span></div>`;
+
+  document.getElementById('modal-examples').innerHTML =
+    `<div class="modal-example"><em>${highlightWord(w.ex, w.w)}</em><div class="t">${w.exT}</div></div>`;
+
+  document.getElementById('modal-root').textContent = w.root || '暂无词根信息';
+  document.getElementById('modal-tip').textContent = w.tip || '暂无记忆技巧';
+
+  document.getElementById('word-modal').classList.add('open');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('word-modal')) {
+    document.getElementById('word-modal').classList.remove('open');
+    state.modalWord = null;
+  }
+}
+
+// 详情按钮（学习中）
+document.getElementById('detail-btn').onclick = () => {
+  if (state.currentWord) showWordDetail(state.currentWord.w);
+};
+
+// ===================== 庆祝动画 =====================
+function showCelebration() {
+  const msgs = [
+    ['🎉', '太棒了！', `今天学了 ${state.stats.todayLearned} 个单词，坚持就是胜利！`],
+    ['🏆', '完美完成！', '你的坚持值得被看见，继续加油！'],
+    ['🌟', '超级厉害！', '每天进步一点点，终将到达目标！'],
+    ['💪', '坚不可摧！', '今日任务已完成，明天继续冲！'],
+  ];
+  const m = msgs[Math.floor(Math.random() * msgs.length)];
+  document.getElementById('cel-emoji').textContent = m[0];
+  document.getElementById('cel-title').textContent = m[1];
+  document.getElementById('cel-msg').textContent = m[2];
+  document.getElementById('celebration').classList.add('show');
+}
+
+function closeCelebration() {
+  document.getElementById('celebration').classList.remove('show');
+}
+
+// ===================== 彩屑 =====================
+function launchConfetti() {
+  const colors = ['#3b9eff','#a855f7','#22c55e','#f59e0b','#f43f5e','#06b6d4'];
+  for (let i = 0; i < 60; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.cssText = `
+        left:${Math.random()*100}vw;
+        background:${colors[Math.floor(Math.random()*colors.length)]};
+        width:${6+Math.random()*8}px;
+        height:${6+Math.random()*8}px;
+        border-radius:${Math.random()>0.5?'50%':'2px'};
+        animation-duration:${2+Math.random()*2}s;
+        animation-delay:${Math.random()*0.5}s;
+        top:-20px;
+      `;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }, i * 30);
+  }
+}
+
+// ===================== Toast提示 =====================
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ===================== 滑动手势 =====================
+function initSwipe() {
+  const area = document.getElementById('card-area');
+  let startX = 0, startY = 0, isDragging = false;
+
+  area.addEventListener('touchstart', e => {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    isDragging = true;
+  }, {passive:true});
+
+  area.addEventListener('touchend', e => {
+    if (!isDragging || !state.isStudying) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) {
+      if (dx > 0) markWord('known');   // 右滑 = 认识
+      else markWord('unknown');         // 左滑 = 不认识
+    }
+    isDragging = false;
+  }, {passive:true});
+
+  // 鼠标拖拽（PC）
+  area.addEventListener('mousedown', e => {
+    startX = e.clientX;
+    isDragging = true;
+  });
+  area.addEventListener('mouseup', e => {
+    if (!isDragging || !state.isStudying) return;
+    const dx = e.clientX - startX;
+    if (Math.abs(dx) > 60) {
+      if (dx > 0) markWord('known');
+      else markWord('unknown');
+    }
+    isDragging = false;
+  });
+}
+
+// ===================== 启动 =====================
+init();
+</script>
+</body>
+</html>
